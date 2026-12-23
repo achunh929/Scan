@@ -102,7 +102,8 @@ const slotOf=t=>{const m=SLOT.exec(t);let c=(m?m[1]||m[2]:t).trim().toUpperCase(
 const heatOf=t=>{const m=HEAT.exec(t.toUpperCase().replace(/[^A-Z0-9-]/g,''));return m?m[1]+'-'+m[2]:''};
 function take(t){const c=slotOf(t);if(c){if(c!==S.slot)setSlot(c);return'S'}const h=heatOf(t);if(h)return add(h)?'H':'D';return''}
 const payload=a=>JSON.stringify({v:3,s:1,i:a}),todo=()=>S.items.filter(x=>!x.sent);
-function batch(){const a=[],use=[];let last='';for(const x of todo().sort((p,q)=>p.s<q.s?-1:p.s>q.s?1:0)){const add=x.s!==last?[[x.s,0,''],[x.s,x.l,x.h]]:[[x.s,x.l,x.h]];if(payload([...a,...add]).length>3700)break;a.push(...add);use.push(x);last=x.s}return{a,use}}
+const F1=/[?&]f=1(&|$)/.test(location.search),row=x=>F1&&x.f===2?[x.s,x.l,x.h,2]:[x.s,x.l,x.h];   // 新版小飛機才帶第幾面
+function batch(){const a=[],use=[];let last='';for(const x of todo().sort((p,q)=>p.s<q.s?-1:p.s>q.s?1:0)){const add=x.s!==last?[[x.s,0,''],row(x)]:[row(x)];if(payload([...a,...add]).length>3700)break;a.push(...add);use.push(x);last=x.s}return{a,use}}
 let lastPk='',MV='';
 function moveSlot(a,b){const c=slotOf(b);if(!c||c===a)return say('red','請打正確的儲位，例 17A');let n=0,k=0;for(const x of S.items)if(x.s===a){if(x.h==='#'&&x.sent){k++;continue}x.s=c;delete x.sent;n++}MV='';if(S.slot===a)S.slot=c;say(k?'yel':'ok',`${n} 把從 ${a} 改到 ${c}，請再按一次送出`+(k?`。另外無牌 ${k} 把已經送過，要請 H929 改`:''))}
 function draw(){keep();const s=S.slot,
