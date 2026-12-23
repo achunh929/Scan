@@ -99,7 +99,8 @@ function take(text){const m=SLOT.exec(text);if(m){setSlot(m[1]);return}
 let ft=0;function flash(s){$("cmsg").textContent=s;clearTimeout(ft);ft=setTimeout(()=>$("cmsg").textContent=T[L].aim,1800)}
 function lyrBtns(el){el.innerHTML=Array.from({length:MAXL},(_,i)=>i+1).map(n=>{const c=items.filter(x=>x[0]===slot&&x[1]===n&&x[2]).length;return `<button data-l="${n}" class="${n===layer?"on":""}">${n}<small>${c?c+"":""}</small></button>`}).join("");
   el.querySelectorAll("button").forEach(b=>b.onclick=()=>{layer=+b.dataset.l;beep(true);draw()})}
-function draw(){const t=T[L];document.querySelectorAll("[data-t]").forEach(e=>{if(typeof t[e.dataset.t]==="string")e.textContent=t[e.dataset.t]});
+function keep(){try{localStorage.setItem('scan_v3',JSON.stringify({slot,layer,items}))}catch(e){}}
+function draw(){keep();const t=T[L];document.querySelectorAll("[data-t]").forEach(e=>{if(typeof t[e.dataset.t]==="string")e.textContent=t[e.dataset.t]});
   $("lang").textContent=L==="zh"?"ภาษาไทย":"中文";
   const st=$("st");if(slot){st.className="st ok";st.innerHTML=t.at(slot,layer)}else{st.className="st warn";st.textContent=t.noslot}
   $("ctop").innerHTML=slot?t.at(slot,layer):t.noslot;lyrBtns($("layers"));lyrBtns($("clyr"));
@@ -117,16 +118,27 @@ async function openCam(){$("cam").style.display="flex";$("cmsg").textContent=T[L
       if(s===last&&now-lastAt<2500)return;last=s;lastAt=now;$("frame").classList.add("hit");setTimeout(()=>$("frame").classList.remove("hit"),300);take(s)})}
   catch(e){$("cmsg").textContent=T[L].nocam}}
 function closeCam(){try{reader&&reader.reset()}catch(e){}reader=null;$("cam").style.display="none";draw()}
-$("go").onclick=openCam;$("done").onclick=closeCam;
+// 12/23 改用 Telegram 內建掃描（不會卡、會自動對焦）；沒有才用網頁鏡頭
+let nat=false,natKey="";
+function natText(){const t=T[L];if(!slot)return L==="zh"?"先掃儲位 QR":"สแกน QR ช่องเก็บก่อน";const per=(PER[slot]||[0])[0],c=items.filter(x=>x[0]===slot&&x[1]===layer&&x[2]).length;
+  return (L==="zh"?`📍 ${slot} 第 ${layer} 層`:`📍 ${slot} ชั้น ${layer}`)+(per?(L==="zh"?`（一層 ${per} 把，已掃 ${c}）`:` (${c}/${per})`):"")}
+function natOpen(){natKey=slot+"|"+layer;try{tg.showScanQrPopup({text:natText()});nat=true}catch(e){nat=false}}
+function goScan(){if(tg&&tg.showScanQrPopup&&tg.isVersionAtLeast&&tg.isVersionAtLeast("6.4")){natOpen();return}openCam()}
+if(tg&&tg.onEvent){tg.onEvent("qrTextReceived",e=>{const s=String(e&&e.data||""),now=Date.now();
+    if(s===last&&now-lastAt<2500)return;last=s;lastAt=now;take(s);
+    if(slot+"|"+layer!==natKey){try{tg.closeScanQrPopup()}catch(x){}setTimeout(natOpen,500)}});
+  tg.onEvent("scanQrPopupClosed",()=>{nat=false;draw()})}
+$("go").onclick=goScan;$("done").onclick=closeCam;
 $("shot").onclick=async()=>{const v=$("v");if(!v.videoWidth)return;$("cmsg").textContent=T[L].photo;
   const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);
   try{const r=new ZXing.BrowserMultiFormatReader();const res=await r.decodeFromImageUrl(c.toDataURL("image/jpeg",.92));take(res.getText())}catch(e){beep(false);flash(T[L].nophoto)}};
 $("add").onclick=()=>{const v=$("mh").value;if(!v.trim())return;take(v);$("mh").value=""};
 $("clr").onclick=()=>{if(items.length&&!confirm(L==="zh"?"清空全部？":"ล้างทั้งหมด?"))return;items=[];slot=null;layer=1;draw()};
 $("lang").onclick=()=>{L=L==="zh"?"th":"zh";draw()};
-$("send").onclick=()=>{try{tg.sendData(JSON.stringify({v:3,i:items}))}catch(e){alert("送出失敗：請從小飛機的「📷 掃描」按鈕打開這個畫面")}};
+$("send").onclick=()=>{try{const d=JSON.stringify({v:3,i:items});tg.sendData(d);items=[];keep()}catch(e){alert("送出失敗：請從小飛機的「📷 掃描」按鈕打開這個畫面")}};
 if(tg){tg.ready();tg.expand()}
-const s0=new URLSearchParams(location.search).get("slot");if(s0)setSlot(s0);
+try{const k=JSON.parse(localStorage.getItem('scan_v3')||'null');if(k&&k.items&&k.items.length){items=k.items;slot=k.slot;layer=k.layer||1;MAXL=(PER[slot]&&PER[slot][1])||12}}catch(e){}
+const s0=new URLSearchParams(location.search).get("slot");if(s0&&!slot)setSlot(s0);
 draw();
 </script>
 </body>
