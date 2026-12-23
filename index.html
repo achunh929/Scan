@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>板料盤點掃描</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+<style>
+:root{--bg:#1c2733;--card:#24313f;--ink:#eef3f7;--mute:#9fb0bf;--blue:#3d8bfd;--green:#2f9e5b;--yel:#f2b705;--red:#e5534b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,"Noto Sans TC","Noto Sans Thai",sans-serif;padding:14px 14px 110px}
+h1{font-size:24px;margin:4px 0}.sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+.lang{float:right;background:var(--card);border:1px solid #3a4a5c;color:var(--ink);border-radius:10px;padding:6px 12px;font-size:15px}
+.st{border-radius:14px;padding:14px 16px;margin:10px 0;font-size:19px;font-weight:700}
+.st.warn{background:#3b3226;border:2px solid #b7791f;color:#f6c26b}.st.ok{background:#22382c;border:2px solid var(--green);color:#8fe0ad}
+.st b{font-size:30px}
+.layers{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px}
+.layers button{flex:none;min-width:64px;height:58px;border-radius:12px;border:2px solid #3a4a5c;background:var(--card);color:var(--ink);font-size:20px;font-weight:800}
+.layers button.on{background:var(--yel);border-color:var(--yel);color:#16202b}
+.layers button small{display:block;font-size:12px;font-weight:600}
+.big{width:100%;height:76px;border:0;border-radius:16px;background:var(--blue);color:#fff;font-size:24px;font-weight:800;margin:8px 0}
+.big.alt{background:transparent;border:2px solid var(--blue);color:var(--blue);height:58px;font-size:18px}
+#cam{position:fixed;inset:0;background:#000;z-index:10;display:none;flex-direction:column}
+#cam video{flex:1;width:100%;object-fit:cover}
+#cam .top{position:absolute;top:0;left:0;right:0;padding:12px 14px;background:linear-gradient(#000c,#0000);font-size:18px;font-weight:700}
+#cam .frame{position:absolute;left:8%;right:8%;top:32%;height:26%;border:4px solid #fff;border-radius:18px}
+#cam .frame.hit{border-color:var(--green)}
+#cam .msg{position:absolute;left:12px;right:12px;bottom:112px;text-align:center;font-size:20px;font-weight:800;text-shadow:0 2px 6px #000}
+#cam .bar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;padding:14px;background:#000a}
+#cam .bar button{flex:1;height:64px;border:0;border-radius:14px;font-size:19px;font-weight:800}
+#cam .lyr{position:absolute;top:56px;left:0;right:0;display:flex;gap:6px;overflow-x:auto;padding:0 10px}
+#cam .lyr button{flex:none;min-width:54px;height:48px;border-radius:10px;border:0;background:#ffffffcc;color:#16202b;font-size:18px;font-weight:800}
+#cam .lyr button.on{background:var(--yel)}
+.cnt{font-size:44px;font-weight:900;margin:18px 0 0}.cnt small{font-size:16px;color:var(--mute);font-weight:500;margin-left:8px}
+.list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.it{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:12px;padding:10px 12px;font-variant-numeric:tabular-nums}
+.it .tag{font-size:13px;border-radius:8px;padding:2px 8px;background:#3a4a5c}.it .tag.s{background:#6b4a1c;color:#f6c26b}.it .tag.l{background:var(--yel);color:#16202b}
+.it .x{margin-left:auto;background:none;border:0;color:var(--mute);font-size:22px}
+textarea{width:100%;min-height:88px;border-radius:12px;background:#16202b;color:var(--ink);border:1px solid #3a4a5c;padding:10px;font:16px monospace}
+.foot{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;padding:12px 14px;background:var(--bg);border-top:1px solid #33414f}
+.foot button{height:64px;border:0;border-radius:14px;font-size:20px;font-weight:800}
+.foot .clr{width:30%;background:var(--card);color:var(--ink)}.foot .send{flex:1;background:var(--green);color:#fff}.foot .send:disabled{background:#33414f;color:#7d8b98}
+.small{font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<button class="lang" id="lang">ภาษาไทย</button>
+<h1 data-t="title">板料分層盤點</h1>
+<p class="sub" data-t="hint">先掃儲位 QR → 選層數 → 連續掃料牌。正面掃完到背面，再選第 1 層繼續掃。</p>
+<div class="st warn" id="st"></div>
+<div class="layers" id="layers"></div>
+<button class="big" id="go"></button>
+<div class="cnt" id="cnt">0<small data-t="wait">筆待送出</small></div>
+<div class="list" id="list"></div>
+<p class="small" data-t="manual" style="margin-top:16px">⌨ 掃不到的料牌：打捆號，一行一筆，會進目前的儲位和層數</p>
+<textarea id="mh" placeholder="U506629802&#10;U506629803"></textarea>
+<button class="big alt" id="add" data-t="addbtn">加入清單</button>
+
+<div id="cam">
+  <video id="v" playsinline muted></video>
+  <div class="top" id="ctop"></div>
+  <div class="lyr" id="clyr"></div>
+  <div class="frame" id="frame"></div>
+  <div class="msg" id="cmsg"></div>
+  <div class="bar"><button id="shot" style="background:#33414f;color:#fff" data-t="shot">📸 拍照辨識</button><button id="done" style="background:var(--green);color:#fff" data-t="done">完成</button></div>
+</div>
+
+<div class="foot"><button class="clr" id="clr" data-t="clr">清空</button><button class="send" id="send" disabled></button></div>
+
+<script>
+const T={zh:{title:"板料分層盤點",hint:"先掃儲位 QR → 選層數 → 連續掃料牌。正面掃完到背面，再選第 1 層繼續掃。",wait:"筆待送出",manual:"⌨ 掃不到的料牌：打捆號，一行一筆，會進目前的儲位和層數",addbtn:"加入清單",shot:"📸 拍照辨識",done:"完成",clr:"清空",
+ noslot:"⚠ 還沒掃儲位 —— 第一張請對準儲位 QR",at:(s,l)=>`📍 現在在 <b>${s}</b>　第 <b>${l}</b> 層`+((PER[s]||[0])[0]?`<br><span style="font-size:15px">一層 ${PER[s][0]} 把　這層已掃 ${items.filter(x=>x[0]===s&&x[1]===l&&x[2]).length} 把</span>`:""),next:l=>`✅ 這層滿了，換第 ${l} 層`,start:"📷 開始掃描",cont:"📷 繼續掃料牌",send:n=>n?`送出 ${n} 筆`:"送出",layer:"層",
+ aim:"對準框框停 1～2 秒；條碼、QR 都可以",ok:h=>`✔ ${h}`,dup:h=>`${h} 掃過了`,slot:s=>`📍 換到 ${s}`,bad:"看不懂這個碼",needslot:"請先掃儲位 QR",full:"一次太多了，請先送出",nocam:"開不了鏡頭，請允許相機權限，或用下面打捆號",photo:"辨識中…",nophoto:"照片裡讀不到碼，請靠近一點再拍"},
+th:{title:"นับเหล็กทีละชั้น",hint:"สแกน QR ช่องเก็บก่อน → เลือกชั้น → สแกนป้ายต่อเนื่อง ด้านหน้าเสร็จแล้วไปด้านหลัง เลือกชั้น 1 แล้วสแกนต่อ",wait:"รายการรอส่ง",manual:"⌨ สแกนไม่ได้: พิมพ์เลขมัด บรรทัดละ 1 มัด",addbtn:"เพิ่มในรายการ",shot:"📸 ถ่ายรูปอ่าน",done:"เสร็จ",clr:"ล้าง",
+ noslot:"⚠ ยังไม่ได้สแกนช่องเก็บ —— สแกน QR ช่องเก็บก่อน",at:(s,l)=>`📍 ช่อง <b>${s}</b>　ชั้น <b>${l}</b>`,next:l=>`✅ ชั้นเต็ม ขึ้นชั้น ${l}`,start:"📷 เริ่มสแกน",cont:"📷 สแกนป้ายต่อ",send:n=>n?`ส่ง ${n} รายการ`:"ส่ง",layer:"ชั้น",
+ aim:"เล็งให้อยู่ในกรอบ 1–2 วินาที",ok:h=>`✔ ${h}`,dup:h=>`${h} สแกนแล้ว`,slot:s=>`📍 ช่อง ${s}`,bad:"อ่านไม่ได้",needslot:"สแกน QR ช่องเก็บก่อน",full:"มากเกินไป กรุณาส่งก่อน",nocam:"เปิดกล้องไม่ได้ กรุณาอนุญาตกล้อง",photo:"กำลังอ่าน…",nophoto:"อ่านไม่ได้ ถ่ายใกล้ขึ้น"}};
+let L=(new URLSearchParams(location.search).get("lang")==="th")?"th":"zh";
+const tg=window.Telegram&&Telegram.WebApp,$=id=>document.getElementById(id);
+const HEAT=/^([A-Z][A-Z0-9]{5,7}?)-?(\d{3})$/,SLOT=/start=slot_([A-Z0-9+]+)/i,LAYQR=/(?:層|LAYER[_ -]?|start=layer_)\s*(\d{1,2})/i;
+let MAXL=12;
+let PER={};try{PER=JSON.parse(new URLSearchParams(location.search).get('per')||'{}')}catch(e){}  // 一層幾把：小飛機開畫面時帶進來，網頁本身不放任何資料;
+let slot=null,layer=1,items=[];   // items: [slot, layer, heat]  heat "" = 無牌
+function heats(t){const o=[];for(const k of String(t).toUpperCase().split(/[\s,，、;；|]+/)){const m=HEAT.exec(k.replace(/[^A-Z0-9-]/g,""));if(m){const h=m[1]+"-"+m[2];if(!o.includes(h))o.push(h)}}return o}
+let AC=null;function beep(ok){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=ok?1700:320;g.gain.value=.2;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(ok?.09:.3))}catch(e){}
+  try{tg.HapticFeedback.notificationOccurred(ok?"success":"error")}catch(e){}}
+const size=()=>JSON.stringify({v:3,i:items}).length;
+function setSlot(s){slot=s.toUpperCase().replace(/P$/,"+");layer=1;MAXL=(PER[slot]&&PER[slot][1])||12;items.push([slot,0,""]);beep(true);flash(T[L].slot(slot));draw()}
+function add(h){if(!slot){beep(false);flash(T[L].needslot);return false}
+  if(items.some(x=>x[2]===h&&x[0]===slot)){beep(false);flash(T[L].dup(h));return false}
+  if(size()>3700){beep(false);flash(T[L].full);return false}
+  items.push([slot,layer,h]);beep(true);flash(T[L].ok(h));
+  const per=(PER[slot]||[0])[0],n=items.filter(x=>x[0]===slot&&x[1]===layer&&x[2]).length;
+  if(per&&n>=per&&layer<MAXL){layer++;setTimeout(()=>flash(T[L].next(layer)),900)}
+  draw();return true}
+function take(text){const m=SLOT.exec(text);if(m){setSlot(m[1]);return}
+  const lq=LAYQR.exec(text);if(lq){layer=+lq[1];beep(true);draw();return}
+  const t=text.trim();if(/^(I\d{1,2}\+?|\d{1,2}A)$/i.test(t)){setSlot(t);return}
+  const hs=heats(text);if(!hs.length){beep(false);flash(T[L].bad);return}hs.forEach(add)}
+let ft=0;function flash(s){$("cmsg").textContent=s;clearTimeout(ft);ft=setTimeout(()=>$("cmsg").textContent=T[L].aim,1800)}
+function lyrBtns(el){el.innerHTML=Array.from({length:MAXL},(_,i)=>i+1).map(n=>{const c=items.filter(x=>x[0]===slot&&x[1]===n&&x[2]).length;return `<button data-l="${n}" class="${n===layer?"on":""}">${n}<small>${c?c+"":""}</small></button>`}).join("");
+  el.querySelectorAll("button").forEach(b=>b.onclick=()=>{layer=+b.dataset.l;beep(true);draw()})}
+function draw(){const t=T[L];document.querySelectorAll("[data-t]").forEach(e=>{if(typeof t[e.dataset.t]==="string")e.textContent=t[e.dataset.t]});
+  $("lang").textContent=L==="zh"?"ภาษาไทย":"中文";
+  const st=$("st");if(slot){st.className="st ok";st.innerHTML=t.at(slot,layer)}else{st.className="st warn";st.textContent=t.noslot}
+  $("ctop").innerHTML=slot?t.at(slot,layer):t.noslot;lyrBtns($("layers"));lyrBtns($("clyr"));
+  $("layers").style.display=$("clyr").style.display=slot?"flex":"none";
+  $("go").textContent=slot?t.cont:t.start;const n=items.filter(x=>x[2]).length;
+  $("cnt").firstChild.nodeValue=n;$("send").textContent=t.send(n);$("send").disabled=!n;
+  $("list").innerHTML=items.map((x,i)=>[x,i]).reverse().slice(0,60).map(([x,i])=>x[2]?`<div class="it"><span class="tag l">${x[0]}-${x[1]}${t.layer}</span>${x[2]}<button class="x" data-i="${i}">✕</button></div>`:`<div class="it"><span class="tag s">📍</span>${x[0]}</div>`).join("");
+  $("list").querySelectorAll(".x").forEach(b=>b.onclick=()=>{items.splice(+b.dataset.i,1);draw()})}
+// ---------- 鏡頭：ZXing 連續讀 QR 與一維條碼 ----------
+let reader=null,last="",lastAt=0;
+async function openCam(){$("cam").style.display="flex";$("cmsg").textContent=T[L].aim;
+  try{const H=new Map();H.set(ZXing.DecodeHintType.TRY_HARDER,true);
+    reader=new ZXing.BrowserMultiFormatReader(H,300);
+    await reader.decodeFromConstraints({video:{facingMode:"environment",width:{ideal:1920},height:{ideal:1080}}},$("v"),(res)=>{if(!res)return;const s=res.getText(),now=Date.now();
+      if(s===last&&now-lastAt<2500)return;last=s;lastAt=now;$("frame").classList.add("hit");setTimeout(()=>$("frame").classList.remove("hit"),300);take(s)})}
+  catch(e){$("cmsg").textContent=T[L].nocam}}
+function closeCam(){try{reader&&reader.reset()}catch(e){}reader=null;$("cam").style.display="none";draw()}
+$("go").onclick=openCam;$("done").onclick=closeCam;
+$("shot").onclick=async()=>{const v=$("v");if(!v.videoWidth)return;$("cmsg").textContent=T[L].photo;
+  const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);
+  try{const r=new ZXing.BrowserMultiFormatReader();const res=await r.decodeFromImageUrl(c.toDataURL("image/jpeg",.92));take(res.getText())}catch(e){beep(false);flash(T[L].nophoto)}};
+$("add").onclick=()=>{const v=$("mh").value;if(!v.trim())return;take(v);$("mh").value=""};
+$("clr").onclick=()=>{if(items.length&&!confirm(L==="zh"?"清空全部？":"ล้างทั้งหมด?"))return;items=[];slot=null;layer=1;draw()};
+$("lang").onclick=()=>{L=L==="zh"?"th":"zh";draw()};
+$("send").onclick=()=>{try{tg.sendData(JSON.stringify({v:3,i:items}))}catch(e){alert("送出失敗：請從小飛機的「📷 掃描」按鈕打開這個畫面")}};
+if(tg){tg.ready();tg.expand()}
+const s0=new URLSearchParams(location.search).get("slot");if(s0)setSlot(s0);
+draw();
+</script>
+</body>
+</html>
