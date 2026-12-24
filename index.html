@@ -22,7 +22,7 @@ input[type=text]{font:inherit;width:100%;min-height:50px;border:2px solid #5e6c7
 .hb{background:#1557a8;color:#fff}#cam #hc{position:absolute;top:20px;right:20px;min-height:44px;font-size:16px;padding:6px 12px}
 #pv{display:block;font-size:34px;text-align:center;margin:6px 0;letter-spacing:.04em}#pad>button{width:100%;margin-top:8px}#po{min-height:66px;font-size:24px}.k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.k button{font-size:26px;min-height:56px}
 .fc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}#cam .fc{margin:0;padding:8px 10px 0;background:#000c}#cam .fc .on{background:#d9600a}
-#cl{display:flex;gap:8px;overflow-x:auto;padding:8px 10px;background:#000c}#cl button{flex:none;width:98px;min-height:62px;font-size:19px}#cz{position:absolute;right:10px;bottom:10px;min-height:44px;font-size:16px;background:#ffffffd9}
+#cl{display:flex;gap:8px;overflow-x:auto;padding:8px 10px;background:#000c}#cl button{flex:none;width:98px;min-height:62px;font-size:19px}#cz,#cs{position:absolute;right:10px;bottom:10px;min-height:44px;font-size:16px;background:#ffffffd9}#cs{right:auto;left:10px}#cu{position:absolute;left:10px;right:10px;top:10px;min-height:64px;font-size:20px}#cu[hidden]{display:none}#cd{position:absolute;left:0;right:0;bottom:62px;text-align:center;color:#fff;font-size:12px;text-shadow:0 0 4px #000}
 #ch0{color:#fff;font-size:15px;padding:8px 12px 0;background:#000c;display:flex;justify-content:space-between}#cl .on{background:#d9600a}#cl small{font-weight:400}
 #cam #ask{position:absolute;inset:0;z-index:3;background:#1557a8;color:#fff;display:none;flex-direction:column;justify-content:center;gap:14px;padding:20px;text-align:center}#ask p{margin:0;font-size:22px}#ask b{font-size:84px;line-height:1.1}#ask button{min-height:84px;font-size:27px;width:100%}#ay{margin-top:18px}#cam #bad{position:absolute;inset:0;z-index:4;background:#b3201b;color:#fff;display:none;flex-direction:column;justify-content:center;gap:12px;padding:20px;text-align:center}#bad h3{font-size:40px;margin:0}#bad p{margin:0;font-size:20px}#bad b{display:block;font-size:29px;line-height:1.25}#bad button{min-height:78px;font-size:26px;width:100%}#bd1{margin-top:14px;background:#f2c400}
 .f{position:absolute;opacity:0;width:1px;height:1px}small.n{color:#5e6c74}
@@ -40,9 +40,9 @@ input[type=text]{font:inherit;width:100%;min-height:50px;border:2px solid #5e6c7
 <div class="g2"><label class="btn">拍照讀標籤<input class="f" id="ph" type="file" accept="image/*" capture="environment"></label><label class="btn">連拍後選多張<input class="f" id="pm" type="file" accept="image/*" multiple></label></div>
 <button class="full" id="nat">用內建鏡頭（只掃 QR）</button>
 <h2 id="lt"></h2><div id="list"></div>
-<button class="full" id="clr">清空還沒送出的</button><p style="text-align:center"><small class="n">v15</small></p>
+<button class="full" id="clr">清空還沒送出的</button><p style="text-align:center"><small class="n">v16</small></p>
 <div class="foot"><button class="ok" id="send"></button></div>
-<div id="cam"><div id="cst" class="st"></div><button class="hb" id="hc">不會用？</button><div class="sp"><video id="v" playsinline muted autoplay></video><div class="fr"></div><button id="cz">放大 1 倍</button></div>
+<div id="cam"><div id="cst" class="st"></div><button class="hb" id="hc">不會用？</button><div class="sp"><video id="v" playsinline muted autoplay></video><div class="fr"></div><button id="cz">放大 1 倍</button><button id="cs">換鏡頭</button><button id="cu" class="yel" hidden>掃不到？按這裡，用小飛機鏡頭</button><small id="cd"></small></div>
 <div class="fc" id="cfc"></div><div id="ch0"><span>左右滑，選第幾層</span><span>1 到 20 層 ›</span></div><div id="cl"></div>
 <div class="two"><button id="cq" class="yel">掃不到<small>打全部號碼</small></button><button id="cn" class="red">沒標籤<small>無牌 +1 把</small></button></div>
 <div class="cb"><button id="ct">開燈</button><button id="cx">刪上一把</button><button id="cc" class="main">掃完</button></div>
@@ -84,7 +84,7 @@ $('hp-f').addEventListener('submit',e=>{e.preventDefault();const v=$('hp-i').val
 document.addEventListener('click',e=>{if(e.target.closest('.hb')){helpOpen=1;$('hp').style.display='block';$('hp-h').textContent='哪裡不會？點一個';$('hp-i').value='';list();view(0)}else if(e.target.closest('#hp-x')){helpOpen=0;$('hp').style.display='none'}});}</script>
 <script>/* 泰文／中泰文：小飛機網址帶 lang=th（只泰文）或 lang=zt（中泰），畫面上的中文當場換掉，中文版不受影響 */
 {const LG=(()=>{const u=(/[?&]lang=(zh|th|zt)/.exec(location.search)||[])[1];try{return localStorage.getItem('lg')||u||'zh'}catch(e){return u||'zh'}})();
-const D={'不會用？問小幫手':'ใช้ไม่เป็น? ถามผู้ช่วย','不會用？':'ใช้ไม่เป็น?','開始連續掃描':'เริ่มสแกนต่อเนื่อง','無牌 +1 把':'ไม่มีป้าย +1 มัด','刪除上一把':'ลบมัดล่าสุด','加入':'เพิ่ม','第幾層':'ชั้นที่','查爐號在哪裡':'ค้นหาเลขมัด อยู่ที่ไหน','查':'ค้นหา','鏡頭對不到焦，改用這兩個':'กล้องโฟกัสไม่ได้ ใช้ 2 ปุ่มนี้','拍照讀標籤':'ถ่ายรูปป้าย','連拍後選多張':'เลือกหลายรูป','用內建鏡頭（只掃 QR）':'ใช้กล้องในแอป (QR เท่านั้น)','清空還沒送出的':'ล้างที่ยังไม่ส่ง','左右滑，選第幾層':'เลื่อนซ้ายขวา เลือกชั้น','1 到 20 層 ›':'ชั้น 1–20 ›','掃不到':'สแกนไม่ได้','打全部號碼':'พิมพ์เลขทั้งหมด','沒標籤':'ไม่มีป้าย','開燈':'เปิดไฟ','關燈':'ปิดไฟ','沒有燈':'ไม่มีไฟ','刪上一把':'ลบมัดล่าสุด','掃完':'เสร็จ',
+const D={'不會用？問小幫手':'ใช้ไม่เป็น? ถามผู้ช่วย','不會用？':'ใช้ไม่เป็น?','開始連續掃描':'เริ่มสแกนต่อเนื่อง','無牌 +1 把':'ไม่มีป้าย +1 มัด','刪除上一把':'ลบมัดล่าสุด','加入':'เพิ่ม','第幾層':'ชั้นที่','查爐號在哪裡':'ค้นหาเลขมัด อยู่ที่ไหน','查':'ค้นหา','鏡頭對不到焦，改用這兩個':'กล้องโฟกัสไม่ได้ ใช้ 2 ปุ่มนี้','拍照讀標籤':'ถ่ายรูปป้าย','連拍後選多張':'เลือกหลายรูป','用內建鏡頭（只掃 QR）':'ใช้กล้องในแอป (QR เท่านั้น)','清空還沒送出的':'ล้างที่ยังไม่ส่ง','左右滑，選第幾層':'เลื่อนซ้ายขวา เลือกชั้น','1 到 20 層 ›':'ชั้น 1–20 ›','掃不到':'สแกนไม่ได้','打全部號碼':'พิมพ์เลขทั้งหมด','沒標籤':'ไม่มีป้าย','開燈':'เปิดไฟ','關燈':'ปิดไฟ','沒有燈':'ไม่มีไฟ','刪上一把':'ลบมัดล่าสุด','掃完':'เสร็จ','換鏡頭':'เปลี่ยนกล้อง','掃不到？按這裡，用小飛機鏡頭':'สแกนไม่ได้? กดที่นี่ ใช้กล้องของแชทบอท','改用網頁鏡頭':'ใช้กล้องหน้าเว็บ',
 '規格不一樣':'สเปกไม่ตรง','這把沒有記':'มัดนี้ไม่ได้บันทึก','儲位掃錯，重新掃儲位':'ช่องผิด สแกนช่องใหม่','不記這把，繼續掃':'ไม่บันทึกมัดนี้ สแกนต่อ','掃到儲位':'สแกนได้ช่อง','掃錯了，重新掃儲位':'ผิด สแกนช่องใหม่','加入，繼續掃':'เพิ่ม แล้วสแกนต่อ','不加，回去掃':'ไม่เพิ่ม กลับไปสแกน','關掉，回去掃':'ปิด กลับไปสแกน','問':'ถาม','退一格':'ลบ','有別的英文字，用鍵盤打':'มีตัวอักษรอื่น ใช้แป้นพิมพ์','改回數字鍵':'กลับไปใช้ปุ่มตัวเลข',
 '先掃儲位 QR':'สแกน QR ช่องเก็บก่อน','按下面開始掃':'กดปุ่มด้านล่างเพื่อเริ่ม','都送出了':'ส่งครบแล้ว','看一下對不對，沒問題就按最下面「送出」':'ตรวจดู ถ้าถูกต้อง กด「ส่ง」ด้านล่างสุด','已掃到的，漏掉就按「回去再掃」':'ที่สแกนแล้ว ถ้าขาด กด「กลับไปสแกน」','儲位掃錯':'ช่องผิด','改過去':'แก้ไข','還沒掃':'ยังไม่สแกน','回去再掃':'กลับไปสแกน','去掃':'ไปสแกน','沒有要送的':'ไม่มีข้อมูลต้องส่ง','無牌':'ไม่มีป้าย','刪除':'ลบ','沒有可以刪的':'ไม่มีให้ลบ','請重新掃儲位 QR':'กรุณาสแกน QR ช่องเก็บใหม่','開不了鏡頭。允許相機權限，或用下面「拍照讀標籤」':'เปิดกล้องไม่ได้ กรุณาอนุญาตกล้อง หรือกด「ถ่ายรูปป้าย」','從小飛機打開才能用內建鏡頭':'ต้องเปิดจากแชทบอท','先掃儲位 QR，掃不到就按「掃完」回去打 2A':'สแกน QR ช่องก่อน ถ้าไม่ได้ กด「เสร็จ」แล้วพิมพ์ 2A','已刪除 1 把':'ลบแล้ว 1 มัด','已清空':'ล้างแล้ว','送不出去。請從小飛機的掃描按鈕打開':'ส่งไม่ได้ กรุณาเปิดจากปุ่มสแกนในแชทบอท','送出失敗，資料還在手機，再按一次':'ส่งไม่สำเร็จ ข้อมูลยังอยู่ในมือถือ กดอีกครั้ง','號碼不完整，請全部打出來，例 U506629804':'เลขไม่ครบ พิมพ์ให้ครบ เช่น U506629804','這支手機沒掃過這個號碼':'มือถือนี้ยังไม่เคยสแกนเลขนี้','格式不對，例 U506629804':'รูปแบบไม่ถูก เช่น U506629804','帳上沒有這把，照實記':'ไม่มีในบัญชี บันทึกตามจริง',
 '打捆號或儲位，例 2A':'พิมพ์เลขมัดหรือช่อง เช่น 2A','打完整號碼，例 U506629804':'พิมพ์เลขครบ เช่น U506629804','完整捆號，例 U506629802':'เลขมัดครบ เช่น U506629802','打字問，例：掃不到':'พิมพ์ถาม เช่น สแกนไม่ได้','正確的儲位，例 17A':'ช่องที่ถูกต้อง เช่น 17A',
@@ -169,27 +169,52 @@ function sharp(src,x,y,w,h,z,amt){const W=w*z|0,H=h*z|0;cv.width=W;cv.height=H;c
  for(let i=0;i<n;i++){const v=a[i]+(a[i]-b[i])*amt;p[i*4]=p[i*4+1]=p[i*4+2]=v}return d}
 let stream=null,run=0,seen={},tr=null;let CS={};const setC=o=>{CS={...CS,...o};return tr.applyConstraints({advanced:[CS]})};  // 一起設定，開燈時放大才不會跳掉
 const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
-async function openCam(){$('cam').style.display='flex';draw();
- try{await ready;stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'environment',width:{ideal:2560},height:{ideal:1440}}});$('v').srcObject=stream;await $('v').play();
-  tr=stream.getVideoTracks()[0];CS={};const c=tr.getCapabilities?tr.getCapabilities():{};if(c.focusMode&&c.focusMode.includes('continuous'))setC({focusMode:'continuous'}).catch(()=>{});ZM=c.zoom?[1,2,3].map(z=>z*Math.max(1,c.zoom.min||1)).filter(z=>z<=c.zoom.max):[];zi=0;$('cz').style.display=ZM.length>1?'':'none';$('cz').textContent='放大 1 倍';if(ZM.length>1)setC({zoom:ZM[1]}).then(()=>{zi=1;$('cz').textContent='放大 2 倍'}).catch(()=>{});$('ct').disabled=!c.torch;$('ct').dataset.on=c.torch?0:'';$('ct').textContent=c.torch?'開燈':'沒有燈';const id=++run;workers();if(ND)nativeLoop(id);if(WK.some(w=>!w.dead))WK.forEach(w=>workLoop(w,id));else loop(id);torchHand=0;lightLoop(id)}
- catch(e){closeCam();say('red','開不了鏡頭。允許相機權限，或用下面「拍照讀標籤」');draw()}}
+// 手機背面常有 2～4 個鏡頭，瀏覽器會挑到不能對焦的（廣角、望遠）→ 自己排：主鏡頭先、要能自動對焦；掃到標籤就記住這支手機用哪個
+let LN=[],li=0,CF=(()=>{try{return JSON.parse(localStorage.getItem('cam16'))}catch(e){return null}})(),swAt=0,okAt=0,opening=0;
+const VQ={width:{ideal:1920},height:{ideal:1080}},gum=v=>navigator.mediaDevices.getUserMedia({audio:false,video:{...v,...VQ}}),stopS=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null};
+const rank=d=>{const l=d.label.toLowerCase(),m=/camera2? (\d+)/.exec(l);return(/ultra|tele|wide-angle|超廣|望遠|macro|depth/.test(l)?50:0)+(/dual|triple/.test(l)?5:0)+(m?+m[1]:0)};
+async function lenses(now){try{const V=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'&&d.deviceId),B=V.filter(d=>/back|rear|environment|後/i.test(d.label)),L=B.length?B:V.filter(d=>!/front|user|前/i.test(d.label)),c=B.length?'':now;LN=L.sort((p,q)=>(q.deviceId===c)-(p.deviceId===c)||rank(p)-rank(q))}catch(e){LN=[]}}  // 沒有名字可看時，先用瀏覽器給的那個
+const caps=()=>tr&&tr.getCapabilities?tr.getCapabilities():{},sco=()=>{const c=caps(),s=tr.getSettings?tr.getSettings():{};return s.facingMode==='user'?-9:(!c.focusMode||c.focusMode.includes('continuous')?2:0)+(c.torch?1:0)};  // 主鏡頭：會自動對焦、有燈；自拍鏡頭不要
+const wait=t=>new Promise(r=>setTimeout(r,t)),gum2=async v=>{try{return await gum(v)}catch(e){await wait(350);return gum(v)}};
+async function useStream(z){$('v').srcObject=stream;await $('v').play();tr=stream.getVideoTracks()[0];CS={};const c=caps();
+ if(c.focusMode&&c.focusMode.includes('continuous'))await setC({focusMode:'continuous'}).catch(()=>{});
+ ZM=c.zoom?[1,2,3].map(k=>k*Math.max(1,c.zoom.min||1)).filter(k=>k<=c.zoom.max):[];zi=0;$('cz').style.display=ZM.length>1?'':'none';$('cz').textContent='放大 1 倍';if(z&&ZM[z])await setC({zoom:ZM[z]}).then(()=>{zi=z;$('cz').textContent=`放大 ${z+1} 倍`}).catch(()=>{});
+ $('ct').disabled=!c.torch;$('ct').dataset.on=c.torch?0:'';$('ct').textContent=c.torch?'開燈':'沒有燈';$('cs').hidden=LN.length<2;$('cs').style.display=LN.length<2?'none':'';
+ const s=tr.getSettings?tr.getSettings():{};$('cd').textContent=`v16 L${LN.length?li+1:'-'}/${LN.length||1} ${s.width||'?'}x${s.height||'?'} AF:${c.focusMode?c.focusMode.includes('continuous')?'on':'off':'?'} 燈:${c.torch?1:0}`;swAt=Date.now()}
+async function openLens(i,z){li=(i+LN.length)%LN.length;stopS();stream=await gum2({deviceId:{exact:LN[li].deviceId}});await useStream(z)}
+async function openCam(){if(TGM)return openTg();if(opening)return;opening=1;$('cam').style.display='flex';$('cu').hidden=true;okAt=0;draw();
+ try{await ready;stream=await gum({facingMode:'environment'});const cur=stream.getVideoTracks()[0],id=cur.getSettings?cur.getSettings().deviceId:'';await lenses(id);
+  let k=CF?LN.findIndex(d=>d.deviceId===CF.id||(d.label&&d.label===CF.label)):-1;const known=k>=0;if(k<0)k=0;
+  if(LN.length&&(LN[k].deviceId!==id)){try{await openLens(k,known?CF.z:0)}catch(e){stopS();stream=await gum2({facingMode:'environment'});await useStream(0)}}else{li=k;await useStream(known?CF.z:0)}
+  if(!known&&LN.length>1){let best=li,bs=sco();for(let n=1;n<LN.length&&bs<3;n++)try{await openLens(li+1,0);const s=sco();if(s>bs){bs=s;best=li}}catch(e){}if(li!==best||!stream)await openLens(best,0)}
+  if($('cam').style.display==='none'){stopS();return}
+  startLoops();watch(run)}
+ catch(e){closeCam();say('red','開不了鏡頭。允許相機權限，或用下面「拍照讀標籤」');draw()}finally{opening=0}}
+function startLoops(){const id=++run;workers();if(ND)nativeLoop(id);if(WK.some(w=>!w.dead))WK.forEach(w=>workLoop(w,id));else loop(id);torchHand=0;lightLoop(id)}
+// 已經選好儲位、3.5 秒還掃不到標籤：先試放大，再試下一個鏡頭；這支手機掃成功過就不再自己換
+let trying=0;async function hop(){if(trying||!stream)return;trying=1;try{if(!zi&&ZM.length>1){await setC({zoom:ZM[1]});zi=1;$('cz').textContent='放大 2 倍';swAt=Date.now()}else if(LN.length>1){for(let n=0;n<LN.length;n++){await openLens(li+1,0);if(sco()>=0)break}}else if(zi){await setC({zoom:ZM[0]});zi=0;$('cz').textContent='放大 1 倍';swAt=Date.now()}else swAt=Date.now()}catch(e){swAt=Date.now()}trying=0}
+async function watch(id){let slotAt=0;while(id===run){await new Promise(r=>setTimeout(r,300));if(id!==run)return;if(busy()||!S.slot||!stream){slotAt=0;continue}const n=Date.now();if(!slotAt){slotAt=n;swAt=Math.max(swAt,n)}
+  $('cu').hidden=!(tgOK()&&n-Math.max(slotAt,okAt)>9000);if(!CF&&n-Math.max(swAt,okAt)>3500)await hop()}}
+function readOk(){okAt=Date.now();$('cu').hidden=true;const d=LN[li];const c={id:d?d.deviceId:'',label:d?d.label:'',z:zi};if(!CF||CF.id!==c.id||CF.z!==c.z){CF=c;try{localStorage.setItem('cam16',JSON.stringify(c))}catch(e){}}}
+$('cs').onclick=async()=>{if(LN.length>1&&!trying){trying=1;try{await openLens(li+1,0)}catch(e){}trying=0}};
+$('v').onclick=e=>{const f=caps().focusMode;if(!f||!f.includes('single-shot'))return;const V=vis(),B=$('v').getBoundingClientRect(),x=(V.X+(e.clientX-B.x)/B.width*V.w)/V.v.videoWidth,y=(V.Y+(e.clientY-B.y)/B.height*V.h)/V.v.videoHeight;tr.applyConstraints({advanced:[{...CS,focusMode:'single-shot',pointsOfInterest:[{x,y}]}]}).catch(()=>{});setTimeout(()=>{if(tr)setC({focusMode:'continuous'}).catch(()=>{})},2500)};
 // 掃到新的儲位：先問對不對，按確認才開始記。掃錯就重掃，這段時間不記任何一把
 let AS='';function ask(c){AS=c;$('an').textContent=c;const n=cnt(c,0,S.face);$('ai').textContent=`${FN[S.face]}`+(n?`，已經掃過 ${n} 把`:'，從第 1 層開始');$('ay').textContent=`對，開始掃 ${c}`;$('ask').style.display='flex'}
 // 規格不一樣：當場擋下來。重新掃還是同一格，就照實記
 let RS=null;function guard(h){const k=chk(h,S.slot);if(k.t!=='bad'||NX[S.slot+'|'+k.s]||S.items.some(x=>x.h===h&&x.s===S.slot))return false;BD={h,k};AS='!';$('bs').textContent=S.slot+' 這格放';$('bw').textContent=k.w;$('bh').textContent=h.replace('-','')+' 是';$('bn').textContent=k.n;$('bad').style.display='flex';return true}
 const badEnd=()=>{AS='';BD=null;$('bad').style.display='none'};
-$('bd1').onclick=()=>{if(!BD)return;RS={c:S.slot,l:S.layer,s:BD.k.s};delete seen[BD.h];badEnd();S.slot='';say('yel','請重新掃儲位 QR');draw()};
-$('bd2').onclick=()=>{if(!BD)return;const h=BD.h;seen[h]={t:Date.now(),ok:1};badEnd();say('yel',h+' 沒有記');draw()};
+$('bd1').onclick=()=>{if(!BD)return;RS={c:S.slot,l:S.layer,s:BD.k.s};delete seen[BD.h];badEnd();setTimeout(backTg);S.slot='';say('yel','請重新掃儲位 QR');draw()};
+$('bd2').onclick=()=>{if(!BD)return;const h=BD.h;seen[h]={t:Date.now(),ok:1};badEnd();setTimeout(backTg);say('yel',h+' 沒有記');draw()};
 const askEnd=()=>{AS='';$('ask').style.display='none'};
-$('ay').onclick=()=>{const c=AS;if(!c)return;askEnd();setSlot(c);if(RS){if(RS.c===c){S.layer=RS.l;NX[c+'|'+RS.s]=1;say('ok',`${c} 沒錯，再掃一次剛才那把，會照實記`)}RS=null}draw()};
-$('ax').onclick=()=>{const c=AS;askEnd();S.slot='';seen[c]={t:Date.now(),ok:1};say('yel','請重新掃儲位 QR');draw()};
+$('ay').onclick=()=>{const c=AS;if(!c)return;askEnd();setTimeout(backTg);setSlot(c);if(RS){if(RS.c===c){S.layer=RS.l;NX[c+'|'+RS.s]=1;say('ok',`${c} 沒錯，再掃一次剛才那把，會照實記`)}RS=null}draw()};
+$('ax').onclick=()=>{const c=AS;askEnd();setTimeout(backTg);S.slot='';seen[c]={t:Date.now(),ok:1};say('yel','請重新掃儲位 QR');draw()};
 // 讀到的處理：內建讀碼、多條線都走這裡
 function gotCodes(R){if(AS)return;const now=Date.now();let ch=0;
  for(const x of R.sort((a,b)=>!!slotOf(b.text)-!!slotOf(a.text))){const k=slotOf(x.text)||heatOf(x.text),q=x.qr,o=seen[k||x.text];
   if(!k){if(!o||now-o.t>4000){seen[x.text]={t:now};if(q){say('red','不是捆號：'+x.text.slice(0,30));ch=1}}continue}
   if(o&&o.ok&&now-o.t<3000){o.t=now;continue}
   if(!q&&!(o&&!o.ok&&now-o.t<1500&&o.t<now)){seen[k]={t:now};continue}  // 一維條碼要連續讀到兩次才算，避免讀錯
-  seen[k]={t:now,ok:1};const c=slotOf(x.text);if(c&&c!==S.slot){ask(c);return}if(!c&&S.slot&&guard(k))return;take(x.text);ch=1}
+  seen[k]={t:now,ok:1};const c=slotOf(x.text);if(!c)readOk();if(c&&c!==S.slot){ask(c);return}if(!c&&S.slot&&guard(k))return;take(x.text);ch=1}
  if(ch)draw()}
 const vis=()=>{const v=$('v'),B=v.getBoundingClientRect(),K=Math.max(B.width/v.videoWidth,B.height/v.videoHeight),w=B.width/K,h=B.height/K;return{v,w,h,X:(v.videoWidth-w)/2,Y:(v.videoHeight-h)/2}};  // 只讀畫面上看得到的範圍
 const busy=()=>AS||pad||helpOpen||!$('v').videoWidth;
@@ -233,8 +258,17 @@ async function files(e){const F=[...e.target.files];let got=0,bad=0;for(const[i,
  if(bad)say('red',`記了 ${got} 把，有 ${bad} 張讀不到，請重拍或打捆號`);else if(F.length>1||got>1)say('ok',`${F.length} 張照片，記了 ${got} 把`);e.target.value='';draw()}
 $('ph').onchange=files;$('pm').onchange=files;
 // ---- 小飛機內建鏡頭：不關掉重開，畫面不會抖 ----
-let nl='',na=0;$('nat').onclick=()=>{if(!(tg&&tg.showScanQrPopup&&tg.isVersionAtLeast('6.4')))return say('red','從小飛機打開才能用內建鏡頭'),draw();try{tg.showScanQrPopup({text:trText(S.slot?S.slot+' '+FN[S.face]+'第 '+S.layer+' 層，一直掃，掃完關掉看把數':'先掃儲位 QR，再一直掃標籤')})}catch(e){}};
-if(tg&&tg.onEvent){tg.onEvent('qrTextReceived',e=>{const t=String(e&&e.data||''),n=Date.now();if(t===nl&&n-na<2500){na=n;return}nl=t;na=n;if(!take(t))say('red','不是捆號：'+t.slice(0,30));draw()});tg.onEvent('scanQrPopupClosed',draw)}
+let nl='',na=0,TGM=0,tgN=0,tgHold=0;try{TGM=localStorage.getItem('cam_tg')==='1'?1:0}catch(e){}
+function tgOK(){return!!(tg&&tg.showScanQrPopup&&tg.isVersionAtLeast&&tg.isVersionAtLeast('6.4')&&tg.platform&&tg.platform!=='unknown')}
+if(TGM&&!tgOK())TGM=0;
+const natT=()=>{$('nat').textContent=TGM?'改用網頁鏡頭':'用內建鏡頭（只掃 QR）'};natT();
+function openTg(){if(!tgOK())return say('red','從小飛機打開才能用內建鏡頭'),draw();if(stream)closeCam();tgHold=0;nl='';try{tg.showScanQrPopup({text:trText(S.slot?S.slot+' '+FN[S.face]+'第 '+S.layer+' 層，一直掃，掃完關掉看把數':'先掃儲位 QR，再一直掃標籤')})}catch(e){}}
+function holdTg(){tgHold=1;try{tg.closeScanQrPopup()}catch(e){}$('cam').style.display='flex'}
+function backTg(){if(!tgHold||AS)return;$('cam').style.display='none';openTg()}
+$('nat').onclick=()=>{if(TGM){TGM=0;try{localStorage.removeItem('cam_tg')}catch(e){}natT();return openCam()}openTg()};$('cu').onclick=()=>{closeCam();openTg()};
+if(tg&&tg.onEvent){tg.onEvent('qrTextReceived',e=>{if(tgHold)return;const t=String(e&&e.data||''),n=Date.now();if(t===nl&&n-na<2500){na=n;return}nl=t;na=n;const c=slotOf(t),k=c?'':heatOf(t);
+  if(c&&c!==S.slot){holdTg();ask(c);return}if(k&&S.slot&&guard(k)){holdTg();return}
+  if(!take(t))say('red','不是捆號：'+t.slice(0,30));else if(k&&S.slot&&++tgN>=2&&!TGM){TGM=1;try{localStorage.setItem('cam_tg','1')}catch(e){}natT()}draw()});tg.onEvent('scanQrPopupClosed',()=>{if(!tgHold)draw()})}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.k){dg=d.k==='退一格'?dg.slice(0,-1):(dg+d.k).slice(0,LEN);return drawPad()}
  if(b.id==='cq'){if(S.slot){pad=1;dg='';full=0}else say('red','先掃儲位 QR，掃不到就按「掃完」回去打 2A');draw();return drawPad()}
