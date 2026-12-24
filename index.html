@@ -154,15 +154,17 @@ const packG=U=>{const m=new Map();for(const x of U){const k=x.s+'|'+x.f+'|'+x.l;
 const payload=(U,d)=>JSON.stringify({v:3,s:1,...(TR?{tr:1}:{}),...(SP?{sp:1}:{}),g:packG(U),...(d.length?{d}:{})});
 const whole=c=>{const F=S.fd[c]||{};return!!(F[1]&&F[2])},slots=()=>[...new Set([...todo().map(x=>x.s),...Object.keys(S.fd).filter(c=>!S.fd[c].s&&(S.fd[c][1]||S.fd[c][2]))])];   // 還沒送出的格子（空的格子按過掃完也算）
 function batch(){const D=slots(),W=todo().sort((p,q)=>D.indexOf(p.s)-D.indexOf(q.s));let U=W;if(payload(U,D).length>3900){U=[];for(const x of W){U.push(x);if(payload(U,D).length>3900){U.pop();break}}}const I=new Set(U),R=new Set(W.filter(x=>!I.has(x)).map(x=>x.s));return{use:U,d:D.filter(s=>whole(s)&&!R.has(s)),left:W.length-U.length}}
+// 還有沒送出的就關畫面：Telegram 會先問一次，不會不小心關掉
+let cfO=0;const cfm=v=>{if(v===cfO||!tg)return;cfO=v;try{v?tg.enableClosingConfirmation&&tg.enableClosingConfirmation():tg.disableClosingConfirmation&&tg.disableClosingConfirmation()}catch(e){}};
 function doSend(){const{use,d,left}=batch();if(!use.length&&!d.length)return;closeCam();if(!(tg&&tg.sendData&&tg.initDataUnsafe&&tg.platform&&tg.platform!=='unknown')){say('red','送不出去。請從小飛機的「掃描」打開');return draw()}
- const s0=S.slot,F0=JSON.stringify(S.fd);use.forEach(x=>x.sent=1);for(const c of d)S.fd[c].s=1;S.slot='';keep();try{tg.sendData(payload(use,d));say('ok',left?`還有 ${left} 把沒送出`:'送出了')}catch(x){use.forEach(x=>delete x.sent);S.slot=s0;S.fd=JSON.parse(F0);say('red','送出失敗，資料還在手機，再按一次')}draw()}
+ const s0=S.slot,F0=JSON.stringify(S.fd);use.forEach(x=>x.sent=1);for(const c of d)S.fd[c].s=1;S.slot='';keep();try{cfm(0);tg.sendData(payload(use,d));say('ok',left?`還有 ${left} 把沒送出`:'送出了')}catch(x){use.forEach(x=>delete x.sent);S.slot=s0;S.fd=JSON.parse(F0);say('red','送出失敗，資料還在手機，再按一次')}draw()}
 // ---- 畫面 ----
 const OVS=['ask','bad','pad','err','fin','no','okp','dlc'];let OV='';
 const ov=id=>{OV=id;for(const i of OVS)$(i).style.display=i===id?'flex':'none';if(id&&id!=='okp')shutTg();bk()};
 const back=()=>{ov('');draw();if(TGM)openTg();else if(!stream)openCam()};
 const camOpen=()=>$('cam').style.display==='flex',bk=()=>{try{const b=tg&&tg.BackButton;if(b)(camOpen()||helpOpen)?b.show():b.hide()}catch(e){}};
 let MV='',lastPk='';const faceT=(c,f)=>{const k=cnt(c,0,f),F=S.fd[c]||{};return k?`${FN[f]} ${k} 把`+(F[f]?' ✓':''):F[f]?`${FN[f]} 沒有標籤 ✓`:`${FN[f]} 還沒掃`};
-function draw(){keep();const s=S.slot,W=todo();
+function draw(){keep();const s=S.slot,W=todo();cfm(W.length?1:0);
  if(camOpen()){$('cst').className='st '+msg[0];$('cs1').textContent=s?`${s} ${FN[S.face]}`:'先掃儲位 QR';$('cs3').textContent=msg[1];
   $('ly').hidden=!s;if(s){const C={},e=$('ly'),x=e.scrollLeft;for(const q of S.items)if(q.s===s&&q.f===S.face)C[q.l]=(C[q.l]||0)+1;e.innerHTML=Array.from({length:maxL(s)},(_,i)=>`<button data-l="${i+1}" class="${i+1===S.layer?'main':C[i+1]?'has':''}">第 ${i+1} 層<small>${C[i+1]||0} 把</small></button>`).join('');e.scrollLeft=x;const pk=s+S.face+S.layer;if(pk!==lastPk){lastPk=pk;const o=e.children[S.layer-1];e.scrollLeft=o.offsetLeft-(e.clientWidth-o.offsetWidth)/2}}
   
@@ -185,6 +187,8 @@ function sharp(src,x,y,w,h,z,amt){const W=w*z|0,H=h*z|0;if(cv.width<W||cv.height
 let stream=null,run=0,seen={},tr=null;let CS={};const setC=o=>{CS={...CS,...o};return tr.applyConstraints({advanced:[CS]})};  // 一起設定，開燈時放大才不會跳掉
 const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
 // 手機背面常有 2～4 個鏡頭，瀏覽器會挑到不能對焦的（廣角、望遠）→ 自己排：主鏡頭先、要能自動對焦；掃到標籤就記住這支手機用哪個
+// 有的手機每開一次鏡頭就跳一次「允許使用相機」（12/24 使用者的手機）→ 只要不確定，就整個過程只開一次，不自己換鏡頭
+let ASK=1;const askChk=async()=>{try{ASK=(await navigator.permissions.query({name:'camera'})).state==='granted'?0:1}catch(e){ASK=1}},NXL={get:()=>{try{return localStorage.getItem('cam_next')||''}catch(e){return''}},set:v=>{try{v?localStorage.setItem('cam_next',v):localStorage.removeItem('cam_next')}catch(e){}}};
 let LN=[],li=0,CF=(()=>{try{return JSON.parse(localStorage.getItem('cam16'))}catch(e){return null}})(),swAt=0,okAt=0,opening=0;
 const VQ={width:{ideal:1920},height:{ideal:1080}},gum=v=>navigator.mediaDevices.getUserMedia({audio:false,video:{...v,...VQ}}),stopS=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null};
 const rank=d=>{const l=d.label.toLowerCase(),m=/camera2? (\d+)/.exec(l);return(/ultra|tele|wide-angle|超廣|望遠|macro|depth/.test(l)?50:0)+(/dual|triple/.test(l)?5:0)+(m?+m[1]:0)};
@@ -195,20 +199,21 @@ async function useStream(z){$('v').srcObject=stream;await $('v').play();tr=strea
  if(c.focusMode&&c.focusMode.includes('continuous'))await setC({focusMode:'continuous'}).catch(()=>{});
  ZM=c.zoom?[1,2,3].map(k=>k*Math.max(1,c.zoom.min||1)).filter(k=>k<=c.zoom.max):[];zi=0;$('cz').hidden=true;$('cz').textContent='放大 1 倍';if(z&&ZM[z])await setC({zoom:ZM[z]}).then(()=>{zi=z;$('cz').textContent=`放大 ${z+1} 倍`}).catch(()=>{});
  $('ct').hidden=true;$('ct').dataset.on=c.torch?0:'';
- const s=tr.getSettings?tr.getSettings():{};$('cd').textContent=`v25 L${LN.length?li+1:'-'}/${LN.length||1} ${s.width||'?'}x${s.height||'?'} AF:${c.focusMode?c.focusMode.includes('continuous')?'on':'off':'?'} 燈:${c.torch?1:0}`;swAt=Date.now()}
+ const s=tr.getSettings?tr.getSettings():{};$('cd').textContent=`v26 L${LN.length?li+1:'-'}/${LN.length||1} ${s.width||'?'}x${s.height||'?'} AF:${c.focusMode?c.focusMode.includes('continuous')?'on':'off':'?'} 燈:${c.torch?1:0}`;swAt=Date.now()}
 async function openLens(i,z){li=(i+LN.length)%LN.length;stopS();stream=await gum2({deviceId:{exact:LN[li].deviceId}});await useStream(z)}
 async function openCam(){if(TGM){$('cam').style.display='flex';draw();bk();return openTg()}if(opening)return;opening=1;$('cam').style.display='flex';okAt=0;draw();bk();
- try{await ready;stream=await gum({facingMode:'environment'});const cur=stream.getVideoTracks()[0],id=cur.getSettings?cur.getSettings().deviceId:'';await lenses(id);
+ try{await ready;await askChk();const w=ASK&&((CF&&CF.id)||NXL.get());try{stream=await gum(w?{deviceId:{exact:w}}:{facingMode:'environment'})}catch(e){if(!w||e.name==='NotAllowedError')throw e;NXL.set('');stream=await gum({facingMode:'environment'})}await askChk();const cur=stream.getVideoTracks()[0],id=cur.getSettings?cur.getSettings().deviceId:'';await lenses(id);
   let k=CF?LN.findIndex(d=>d.deviceId===CF.id||(d.label&&d.label===CF.label)):-1;const known=k>=0;if(k<0)k=0;
-  if(LN.length&&(LN[k].deviceId!==id)){try{await openLens(k,known?CF.z:0)}catch(e){stopS();stream=await gum2({facingMode:'environment'});await useStream(0)}}else{li=k;await useStream(known?CF.z:0)}
-  if(!known&&LN.length>1){let best=li,bs=sco();for(let n=1;n<LN.length&&bs<3;n++)try{await openLens(li+1,0);const s=sco();if(s>bs){bs=s;best=li}}catch(e){}if(li!==best||!stream)await openLens(best,0)}
+  if(ASK){const c=Math.max(0,LN.findIndex(d=>d.deviceId===id));li=c;await useStream(known&&k===c?CF.z:0);if(!known&&!w&&c!==0&&sco()<3&&LN[0])NXL.set(LN[0].deviceId)}   // 覺得別的鏡頭比較好，下次打開再用，這次不再問
+  else if(LN.length&&(LN[k].deviceId!==id)){try{await openLens(k,known?CF.z:0)}catch(e){stopS();stream=await gum2({facingMode:'environment'});await useStream(0)}}else{li=k;await useStream(known?CF.z:0)}
+  if(!ASK&&!known&&LN.length>1){let best=li,bs=sco();for(let n=1;n<LN.length&&bs<3;n++)try{await openLens(li+1,0);const s=sco();if(s>bs){bs=s;best=li}}catch(e){}if(li!==best||!stream)await openLens(best,0)}
   if(!camOpen()||TGM){stopS();return}
   startLoops();watch(run)}
  catch(e){stopS();if(tgOK()&&camOpen()){setTG(1);draw();openTg()}else{closeCam();say('red','開不了鏡頭。請允許使用相機，再按一次');draw()}}finally{opening=0}}
 function closeCam(){run++;shutTg();stopS();seen={};$('cam').style.display='none';ov('');draw();scrollTo(0,0)}
 function startLoops(){const id=++run;workers();if(ND)nativeLoop(id);if(WK.some(w=>!w.dead))WK.forEach(w=>workLoop(w,id));else loop(id);lightLoop(id)}
 // 已經選好儲位、3.5 秒還掃不到標籤：先試放大，再試下一個鏡頭；這支手機掃成功過就不再自己換
-let trying=0;async function hop(){if(trying||!stream)return;trying=1;try{if(!zi&&ZM.length>1){await setC({zoom:ZM[1]});zi=1;$('cz').textContent='放大 2 倍';swAt=Date.now()}else if(LN.length>1){for(let n=0;n<LN.length;n++){await openLens(li+1,0);if(sco()>=0)break}}else if(zi){await setC({zoom:ZM[0]});zi=0;$('cz').textContent='放大 1 倍';swAt=Date.now()}else swAt=Date.now()}catch(e){swAt=Date.now()}trying=0}
+let trying=0;async function hop(){if(trying||!stream)return;if(ASK){swAt=Date.now();if(ZM.length>1){zi=zi?0:1;$('cz').textContent=`放大 ${zi+1} 倍`;await setC({zoom:ZM[zi]}).catch(()=>{})}return}trying=1;try{if(!zi&&ZM.length>1){await setC({zoom:ZM[1]});zi=1;$('cz').textContent='放大 2 倍';swAt=Date.now()}else if(LN.length>1){for(let n=0;n<LN.length;n++){await openLens(li+1,0);if(sco()>=0)break}}else if(zi){await setC({zoom:ZM[0]});zi=0;$('cz').textContent='放大 1 倍';swAt=Date.now()}else swAt=Date.now()}catch(e){swAt=Date.now()}trying=0}
 async function watch(id){let slotAt=0;while(id===run){await wait(300);if(id!==run)return;if(busy()||!S.slot||!stream){slotAt=0;continue}const n=Date.now();if(!slotAt){slotAt=n;swAt=Math.max(swAt,n)}
   const idle=n-Math.max(slotAt,okAt);$('cu').classList.toggle('hot',idle>9000);$('cz').hidden=!(ZM.length>1&&(zi||idle>5000));if(!CF&&n-Math.max(swAt,okAt)>3500)await hop()}}
 function readOk(){okAt=Date.now();$('cu').classList.remove('hot');const d=LN[li];const c={id:d?d.deviceId:'',label:d?d.label:'',z:zi};if(!CF||CF.id!==c.id||CF.z!==c.z){CF=c;try{localStorage.setItem('cam16',JSON.stringify(c))}catch(e){}}}
@@ -322,7 +327,7 @@ $('clr').onclick=()=>{const b=$('clr'),n=todo().length;if(!n)return;if(b.dataset
 document.addEventListener('submit',e=>{const c=e.target.dataset&&e.target.dataset.mf;if(c){e.preventDefault();moveSlot(c,$('mvi').value);draw()}});
 $('qf').onsubmit=e=>{e.preventDefault();const v=$('q').value.toUpperCase().replace(/[^A-Z0-9]/g,''),ok=HEAT.test(v),B={};if(ok)[...OLD,...S.items].filter(x=>x.h!=='#'&&x.h.replace('-','')===v).forEach(x=>B[x.h]=x);
  $('qa').innerHTML=!ok?'號碼不完整，請全部打出來，例 U506629804':Object.values(B).map(x=>`<div class="row"><span><b>${x.s} ${FN[x.f]||''} 第 ${x.l} 層</b><br><small class="n">${x.h}，${x.d||'今天'} ${x.t||''}</small></span></div>`).join('')||'這支手機沒掃過這個號碼'};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(stream){run++;stopS();hid=1}}else{const r=roll();if(r)closeCam();else if(hid&&camOpen()&&!TGM&&!OV)openCam();else if(camOpen()&&!stream&&!TGM)hid=1;if(!r&&!OV)hid=0}});let hid=0;   // 切出去就關鏡頭，回來自己再開；放過夜就換日
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(stream&&!ASK){run++;stopS();hid=1}}else{const r=roll();if(ASK&&stream&&tr&&tr.readyState!=='live'){run++;stopS();hid=1}if(r)closeCam();else if(hid&&camOpen()&&!TGM&&!OV)openCam();else if(camOpen()&&!stream&&!TGM)hid=1;if(!r&&!OV)hid=0}});let hid=0;   // 切出去就關鏡頭，回來自己再開；放過夜就換日
 window.goHome=()=>closeCam();window.camBack=()=>{if(camOpen()&&!stream&&!TGM&&!OV)openCam()};
 if(tg){try{tg.ready();tg.expand();tg.disableVerticalSwipes&&tg.disableVerticalSwipes();tg.BackButton&&tg.BackButton.onClick(()=>{if(helpOpen)return hpClose();if(OV==='ask')return $('ax').onclick();if(OV==='bad')return $('bd2').onclick();if(OV&&OV!=='okp')return back();closeCam()})}catch(e){}}
 draw();setTimeout(()=>{if(!camOpen()&&!helpOpen)$('go').onclick()},250);
