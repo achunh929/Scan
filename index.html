@@ -24,6 +24,7 @@ input[type=text]{font:inherit;width:100%;min-height:50px;border:2px solid #5e6c7
 .fc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}#cam .fc{margin:0;padding:8px 10px 0;background:#000c}#cam .fc .on{background:#d9600a}
 #cl{display:flex;gap:8px;overflow-x:auto;padding:8px 10px;background:#000c}#cl button{flex:none;width:98px;min-height:62px;font-size:19px}#cz{position:absolute;right:10px;bottom:10px;min-height:44px;font-size:16px;background:#ffffffd9}
 #ch0{color:#fff;font-size:15px;padding:8px 12px 0;background:#000c;display:flex;justify-content:space-between}#cl .on{background:#d9600a}#cl small{font-weight:400}
+#cam #ask{position:absolute;inset:0;z-index:3;background:#1557a8;color:#fff;display:none;flex-direction:column;justify-content:center;gap:14px;padding:20px;text-align:center}#ask p{margin:0;font-size:22px}#ask b{font-size:84px;line-height:1.1}#ask button{min-height:84px;font-size:27px;width:100%}#ay{margin-top:18px}
 .f{position:absolute;opacity:0;width:1px;height:1px}small.n{color:#5e6c74}
 </style></head><body>
 <button class="hb full">不會用？問小幫手</button>
@@ -39,12 +40,13 @@ input[type=text]{font:inherit;width:100%;min-height:50px;border:2px solid #5e6c7
 <div class="g2"><label class="btn">拍照讀標籤<input class="f" id="ph" type="file" accept="image/*" capture="environment"></label><label class="btn">連拍後選多張<input class="f" id="pm" type="file" accept="image/*" multiple></label></div>
 <button class="full" id="nat">用內建鏡頭（只掃 QR）</button>
 <h2 id="lt"></h2><div id="list"></div>
-<button class="full" id="clr">清空還沒送出的</button><p style="text-align:center"><small class="n">v12</small></p>
+<button class="full" id="clr">清空還沒送出的</button><p style="text-align:center"><small class="n">v13</small></p>
 <div class="foot"><button class="ok" id="send"></button></div>
 <div id="cam"><div id="cst" class="st"></div><button class="hb" id="hc">不會用？</button><div class="sp"><video id="v" playsinline muted autoplay></video><div class="fr"></div><button id="cz">放大 1 倍</button></div>
 <div class="fc" id="cfc"></div><div id="ch0"><span>左右滑，選第幾層</span><span>1 到 20 層 ›</span></div><div id="cl"></div>
 <div class="two"><button id="cq" class="yel">掃不到<small>打全部號碼</small></button><button id="cn" class="red">沒標籤<small>無牌 +1 把</small></button></div>
 <div class="cb"><button id="ct">開燈</button><button id="cx">刪上一把</button><button id="cc" class="main">掃完</button></div>
+<div id="ask"><p>掃到儲位</p><b id="an"></b><p id="ai"></p><button id="ay" class="ok"></button><button id="ax">掃錯了，重新掃儲位</button></div>
 <div id="pad"><p id="pt"></p><b id="pv"></b><form id="cf"><input id="ch" type="text" placeholder="完整捆號，例 U506629802" autocomplete="off" autocapitalize="characters"></form><div class="k" id="pk"></div>
 <button id="po" class="ok">加入，繼續掃</button><button id="ps"></button><button id="pc">不加，回去掃</button></div></div>
 <div id="hp"><button id="hp-x" class="main full">關掉，回去掃</button><h1 id="hp-h"></h1><form id="hp-f"><input id="hp-i" type="text" placeholder="打字問，例：掃不到" autocomplete="off"><button class="main">問</button></form><div id="hp-a" hidden></div><div id="hp-q"></div></div>
@@ -59,10 +61,10 @@ const Q=[
 {k:'標籤掃不到',c:'yel',w:'掃不到 扫不到 掃不出 扫不出 讀不到 读不到 沒反應 没反应 模糊 條碼壞 条码坏 髒 脏 破',s:['先靠近一點，停一下','還是不行，按黃色「掃不到」','照標籤打全部號碼，按「加入」'],i:'miss'},
 {k:'沒標籤',c:'red',w:'沒標籤 没标签 無牌 无牌 沒牌 没牌 沒號碼 没号码 沒有標籤 没有标签 掉了',s:['按紅色「沒標籤」','一把按一次，繼續掃'],i:'notag'},
 {k:'換下一層',w:'層 层 換層 换层 第幾層 第几层',s:['左右滑，找到那一層','按下去，繼續掃'],i:'layer'},
-{k:'換下一格',w:'下一格 換格 换格 換儲位 换储位 換厨位 换橱位 3a',s:['直接掃下一格的 QR','例如 2A 掃完，就掃 3A'],i:'slot'},
+{k:'換下一格',w:'下一格 換格 换格 換儲位 换储位 換厨位 换橱位 3a',s:['直接掃下一格的 QR','跳出儲位，看對了按「對，開始掃」'],i:'slot'},
 {k:'換到對面',w:'對面 对面 第二面 另一面 背面 換面 换面 後面 后面',s:['整面都掃完，按「第二面」','走到對面，再掃一次 2A 的 QR','選第幾層，繼續掃'],i:'face'},
 {k:'漏掃了',w:'漏 補掃 补扫 忘記掃 忘记扫 少掃 少扫 回去',s:['按「掃完」','找到那一格，按「回去再掃」','選第幾層，掃漏掉的'],i:'again'},
-{k:'儲位掃錯',w:'儲位掃錯 储位扫错 儲位錯 储位错 厨位扫错 橱位扫错 放錯格 掃錯格 扫错格 改儲位 改储位',s:['按「掃完」','那一格旁邊按「儲位掃錯」','打對的儲位，按「改過去」'],i:'wrong'},
+{k:'儲位掃錯',w:'儲位掃錯 储位扫错 儲位錯 储位错 厨位扫错 橱位扫错 放錯格 掃錯格 扫错格 改儲位 改储位',s:['剛掃到時：按「掃錯了，重新掃儲位」','已經掃了幾把：按「掃完」，那一格旁邊按「儲位掃錯」','打對的儲位，按「改過去」'],i:'wrong'},
 {k:'掃錯一把',w:'掃錯 扫错 刪 删 按錯 按错 多掃 多扫 取消 上一把',s:['按「刪上一把」'],i:'undo'},
 {k:'出現黃色「掃過了」',w:'掃過 扫过 重複 重复 黃色 黄色 不多算',s:['這把已經算過了','不用管，掃下一把'],x:'U506629-801 在第一面第 1 層掃過了，不多算'},
 {k:'太暗、一直抖',w:'暗 抖 對焦 对焦 燈 灯 看不清 太小 放大',s:['按「開燈」','離標籤 20 到 30 公分，停一下','標籤太小，按「放大」'],i:'light'},
@@ -107,7 +109,7 @@ function batch(){const a=[],use=[];let last='';for(const x of todo().sort((p,q)=
 let lastPk='',MV='';
 function moveSlot(a,b){const c=slotOf(b);if(!c||c===a)return say('red','請打正確的儲位，例 17A');let n=0,k=0;for(const x of S.items)if(x.s===a){if(x.h==='#'&&x.sent){k++;continue}x.s=c;delete x.sent;n++}MV='';if(S.slot===a)S.slot=c;say(k?'yel':'ok',`${n} 把從 ${a} 改到 ${c}，請再按一次送出`+(k?`。另外無牌 ${k} 把已經送過，要請 H929 改`:''))}
 function draw(){keep();const s=S.slot,
- head=s?`${s} ${FN[S.face]}<b>第 ${S.layer} 層</b>這一層已掃到 ${cnt(s,S.layer,S.face)} 把`:'<b>先掃儲位 QR</b>';
+ head=s?`${s} ${FN[S.face]}<b>第 ${S.layer} 層</b>這一層 ${cnt(s,S.layer,S.face)} 把，還沒送出共 ${todo().length} 把`:'<b>先掃儲位 QR</b>';
  $('cst').className='st '+msg[0];$('cst').innerHTML=head+(s||msg[0]==='red'?`<strong>${esc(msg[1])}</strong>`:'');
  const N=S.items.length,W=todo().length,warn=msg[0]==='red'||msg[0]==='yel';$('st').className='st '+(warn?msg[0]:N?'ok':'');
  $('st').innerHTML=(N?`<b>總共掃到 ${N} 把</b>${W?(W<N?`送過 ${N-W} 把，還有 ${W} 把沒送，按最下面「送出」`:`看一下對不對，沒問題就按最下面「送出」`):'都送出了'}`:'<b>按下面開始掃</b>')+(warn?`<strong>${esc(msg[1])}</strong>`:'');
@@ -134,16 +136,21 @@ async function openCam(){$('cam').style.display='flex';draw();
  try{await ready;stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'environment',width:{ideal:2560},height:{ideal:1440}}});$('v').srcObject=stream;await $('v').play();
   tr=stream.getVideoTracks()[0];CS={};const c=tr.getCapabilities?tr.getCapabilities():{};if(c.focusMode&&c.focusMode.includes('continuous'))setC({focusMode:'continuous'}).catch(()=>{});ZM=c.zoom?[1,2,3].map(z=>z*Math.max(1,c.zoom.min||1)).filter(z=>z<=c.zoom.max):[];zi=0;$('cz').style.display=ZM.length>1?'':'none';$('cz').textContent='放大 1 倍';if(ZM.length>1)setC({zoom:ZM[1]}).then(()=>{zi=1;$('cz').textContent='放大 2 倍'}).catch(()=>{});$('ct').disabled=!c.torch;$('ct').textContent=c.torch?'開燈':'沒有燈';const id=++run;workers();if(ND)nativeLoop(id);if(WK.some(w=>!w.dead))WK.forEach(w=>workLoop(w,id));else loop(id);torchHand=0;lightLoop(id)}
  catch(e){closeCam();say('red','開不了鏡頭。允許相機權限，或用下面「拍照讀標籤」');draw()}}
+// 掃到新的儲位：先問對不對，按確認才開始記。掃錯就重掃，這段時間不記任何一把
+let AS='';function ask(c){AS=c;$('an').textContent=c;const n=cnt(c,0,S.face);$('ai').textContent=`${FN[S.face]}`+(n?`，已經掃過 ${n} 把`:'，從第 1 層開始');$('ay').textContent=`對，開始掃 ${c}`;$('ask').style.display='flex'}
+const askEnd=()=>{AS='';$('ask').style.display='none'};
+$('ay').onclick=()=>{const c=AS;if(!c)return;askEnd();setSlot(c);draw()};
+$('ax').onclick=()=>{const c=AS;askEnd();S.slot='';seen[c]={t:Date.now(),ok:1};say('yel','請重新掃儲位 QR');draw()};
 // 讀到的處理：內建讀碼、多條線都走這裡
-function gotCodes(R){const now=Date.now();let ch=0;
+function gotCodes(R){if(AS)return;const now=Date.now();let ch=0;
  for(const x of R.sort((a,b)=>!!slotOf(b.text)-!!slotOf(a.text))){const k=slotOf(x.text)||heatOf(x.text),q=x.qr,o=seen[k||x.text];
   if(!k){if(!o||now-o.t>4000){seen[x.text]={t:now};if(q){say('red','不是捆號：'+x.text.slice(0,30));ch=1}}continue}
   if(o&&o.ok&&now-o.t<3000){o.t=now;continue}
   if(!q&&!(o&&!o.ok&&now-o.t<1500&&o.t<now)){seen[k]={t:now};continue}  // 一維條碼要連續讀到兩次才算，避免讀錯
-  seen[k]={t:now,ok:1};take(x.text);ch=1}
+  seen[k]={t:now,ok:1};const c=slotOf(x.text);if(c&&c!==S.slot){ask(c);return}take(x.text);ch=1}
  if(ch)draw()}
 const vis=()=>{const v=$('v'),B=v.getBoundingClientRect(),K=Math.max(B.width/v.videoWidth,B.height/v.videoHeight),w=B.width/K,h=B.height/K;return{v,w,h,X:(v.videoWidth-w)/2,Y:(v.videoHeight-h)/2}};  // 只讀畫面上看得到的範圍
-const busy=()=>pad||helpOpen||!$('v').videoWidth;
+const busy=()=>AS||pad||helpOpen||!$('v').videoWidth;
 // 一、手機內建讀碼（安卓最快）
 let ND=null;(async()=>{try{if('BarcodeDetector'in window){const f=await BarcodeDetector.getSupportedFormats(),w=['qr_code','code_128','code_39'].filter(x=>f.includes(x));if(w.includes('qr_code'))ND=new BarcodeDetector({formats:w})}}catch(e){}})();
 async function nativeLoop(id){let bad=0;while(id===run&&stream&&ND&&bad<5){if(!busy())try{const{v,w,h,X,Y}=vis(),L=await ND.detect(v);if(id!==run)return;bad=0;
@@ -175,7 +182,7 @@ async function loop(id){let n=0;while(id===run&&stream){if(!busy()){const{v,w,h,
     const R=await read(D,p.r);if(id!==run)break;gotCodes(R.map(x=>({text:x.text,qr:x.format==='QRCode'})))}catch(e){}}
   await new Promise(r=>setTimeout(r,30))}}
 let ZM=[],zi=0;$('cz').onclick=()=>{zi=(zi+1)%ZM.length;setC({zoom:ZM[zi]}).then(()=>$('cz').textContent=`放大 ${zi+1} 倍`).catch(()=>{})};
-function closeCam(){run++;pad=0;drawPad();if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;seen={};$('cam').style.display='none';draw();scrollTo(0,0)}
+function closeCam(){run++;pad=0;askEnd();drawPad();if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;seen={};$('cam').style.display='none';draw();scrollTo(0,0)}
 async function files(e){const F=[...e.target.files];let got=0,bad=0;for(const[i,f]of F.entries()){say('','讀第 '+(i+1)+' 張，共 '+F.length+' 張');draw();
   try{await ready;const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const k=Math.min(1,3000/Math.max(im.width,im.height));let R=[];
    const part=async(x,y,w,h,z)=>{cv.width=w*z|0;cv.height=h*z|0;cx.drawImage(im,x,y,w,h,0,0,cv.width,cv.height);R.push(...await read(cx.getImageData(0,0,cv.width,cv.height),1))};
