@@ -7,7 +7,7 @@
 button,.btn{font:inherit;font-weight:700;border:0;border-radius:10px;min-height:50px;padding:8px 10px;background:#e6eaec;color:#1b262c;display:grid;place-items:center;text-align:center}
 .main{background:#d9600a;color:#fff}.dk{background:#2b3a42;color:#fff}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.full{width:100%;margin:8px 0}
 #go{font-size:24px;min-height:76px}
-.st{border-radius:12px;padding:14px;background:#2b3a42;color:#fff}.st b{display:block;font-size:34px;line-height:1.15}.st strong{display:block;margin-top:8px;font-size:20px;line-height:1.3}
+.st{border-radius:12px;padding:14px;background:#2b3a42;color:#fff}.st b{display:block;font-size:34px;line-height:1.15}.st strong{display:block;white-space:pre-line;margin-top:8px;font-size:20px;line-height:1.3}
 .ok{background:#17703a;color:#fff}.red{background:#b3201b;color:#fff}.yel{background:#f2c400;color:#1b262c}
 h2{font-size:19px;margin:20px 0 6px}.lay{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.lay small{font-weight:400}.on{background:#2b3a42;color:#fff}
 .row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;border-bottom:1px solid #e1e6e8;padding:7px 0}.row button{min-height:44px}
@@ -24,7 +24,7 @@ input[type=text]{font:inherit;width:100%;min-height:50px;border:2px solid #5e6c7
 .fc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}#cam .fc{margin:0;padding:8px 10px 0;background:#000c}#cam .fc .on{background:#d9600a}
 #cl{display:flex;gap:8px;overflow-x:auto;padding:8px 10px;background:#000c}#cl button{flex:none;width:98px;min-height:62px;font-size:19px}#cz{position:absolute;right:10px;bottom:10px;min-height:44px;font-size:16px;background:#ffffffd9}
 #ch0{color:#fff;font-size:15px;padding:8px 12px 0;background:#000c;display:flex;justify-content:space-between}#cl .on{background:#d9600a}#cl small{font-weight:400}
-#cam #ask{position:absolute;inset:0;z-index:3;background:#1557a8;color:#fff;display:none;flex-direction:column;justify-content:center;gap:14px;padding:20px;text-align:center}#ask p{margin:0;font-size:22px}#ask b{font-size:84px;line-height:1.1}#ask button{min-height:84px;font-size:27px;width:100%}#ay{margin-top:18px}
+#cam #ask{position:absolute;inset:0;z-index:3;background:#1557a8;color:#fff;display:none;flex-direction:column;justify-content:center;gap:14px;padding:20px;text-align:center}#ask p{margin:0;font-size:22px}#ask b{font-size:84px;line-height:1.1}#ask button{min-height:84px;font-size:27px;width:100%}#ay{margin-top:18px}#cam #bad{position:absolute;inset:0;z-index:4;background:#b3201b;color:#fff;display:none;flex-direction:column;justify-content:center;gap:12px;padding:20px;text-align:center}#bad h3{font-size:40px;margin:0}#bad p{margin:0;font-size:20px}#bad b{display:block;font-size:29px;line-height:1.25}#bad button{min-height:78px;font-size:26px;width:100%}#bd1{margin-top:14px;background:#f2c400}
 .f{position:absolute;opacity:0;width:1px;height:1px}small.n{color:#5e6c74}
 </style></head><body>
 <button class="hb full">不會用？問小幫手</button>
@@ -40,12 +40,13 @@ input[type=text]{font:inherit;width:100%;min-height:50px;border:2px solid #5e6c7
 <div class="g2"><label class="btn">拍照讀標籤<input class="f" id="ph" type="file" accept="image/*" capture="environment"></label><label class="btn">連拍後選多張<input class="f" id="pm" type="file" accept="image/*" multiple></label></div>
 <button class="full" id="nat">用內建鏡頭（只掃 QR）</button>
 <h2 id="lt"></h2><div id="list"></div>
-<button class="full" id="clr">清空還沒送出的</button><p style="text-align:center"><small class="n">v13</small></p>
+<button class="full" id="clr">清空還沒送出的</button><p style="text-align:center"><small class="n">v14</small></p>
 <div class="foot"><button class="ok" id="send"></button></div>
 <div id="cam"><div id="cst" class="st"></div><button class="hb" id="hc">不會用？</button><div class="sp"><video id="v" playsinline muted autoplay></video><div class="fr"></div><button id="cz">放大 1 倍</button></div>
 <div class="fc" id="cfc"></div><div id="ch0"><span>左右滑，選第幾層</span><span>1 到 20 層 ›</span></div><div id="cl"></div>
 <div class="two"><button id="cq" class="yel">掃不到<small>打全部號碼</small></button><button id="cn" class="red">沒標籤<small>無牌 +1 把</small></button></div>
 <div class="cb"><button id="ct">開燈</button><button id="cx">刪上一把</button><button id="cc" class="main">掃完</button></div>
+<div id="bad"><h3>規格不一樣</h3><p id="bs"></p><b id="bw"></b><p id="bh"></p><b id="bn"></b><p>這把沒有記</p><button id="bd1">儲位掃錯，重新掃儲位</button><button id="bd2">不記這把，繼續掃</button></div>
 <div id="ask"><p>掃到儲位</p><b id="an"></b><p id="ai"></p><button id="ay" class="ok"></button><button id="ax">掃錯了，重新掃儲位</button></div>
 <div id="pad"><p id="pt"></p><b id="pv"></b><form id="cf"><input id="ch" type="text" placeholder="完整捆號，例 U506629802" autocomplete="off" autocapitalize="characters"></form><div class="k" id="pk"></div>
 <button id="po" class="ok">加入，繼續掃</button><button id="ps"></button><button id="pc">不加，回去掃</button></div></div>
@@ -91,10 +92,22 @@ let S={d:day(),slot:'',layer:1,face:1,items:[],old:[]},msg=['','先掃儲位 QR'
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.items){S=o;S.face=S.face||1;S.old=S.old||[];if(o.d!==day()){S.old=[...S.old,...o.items.filter(x=>x.sent).map(x=>({...x,d:o.d}))].slice(-6000);S.items=o.items.filter(x=>!x.sent);S.d=day()}}
  else{const k=JSON.parse(localStorage.getItem('scan_v3')||'null');if(k&&k.items)S.items=k.items.filter(x=>x[2]).map(x=>({s:x[0],l:1,f:1,h:x[2]}))}}catch(e){}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// 帳上的規格：小飛機放在網址 # 後面帶進來，只在這支手機裡用，不會送到網站
+let SP=null,NX={},BD=null;const DN={D10:'三分',D13:'四分',D16:'五分',D19:'六分',D22:'七分',D25:'八分',D32:'十分',D36:'十一分'};
+const spReady=(async()=>{try{const m=/[#&]sp=([\w-]+)/.exec(location.hash);if(!m||!window.DecompressionStream)return;
+ const z=Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt()),b=new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+ const n=b[0]*256+b[1],[N,T,full]=JSON.parse(new TextDecoder().decode(b.subarray(2,2+n))),H=new Map(),al={};let i=2+n,p=0;const v=()=>{let x=0,k=0;for(;;){const c=b[i++];x|=(c&127)<<k;if(c<128)return x;k+=7}};
+ for(const k in T)for(const c of T[k])al[c]=k?k.split('.').map(Number):[];
+ while(i<b.length){p+=v();const g={s:v(),r:[]};if(full){let q=0;for(let c=v();c--;){const a=q+v();q=a+v();g.r.push([a,q])}}const k='U'+String(p).padStart(6,'0');H.has(k)?H.get(k).push(g):H.set(k,[g])}
+ SP={N,al,full,H};if(!Object.keys(PER).length)for(const c in al)PER[c]=[0,0]}catch(e){SP=null}})();
+const nm=i=>{const[g,d,m]=SP.N[i].split(' ');return`SD${g} ${DN[d]||d}`+(+m?` ${m} 米`:' 盤元')};
+// 這一把跟這一格對不對：ok／bad 規格不一樣／no 帳上沒有／'' 不知道
+function chk(h,slot){if(!SP||h==='#'||!SP.al[slot]||!SP.al[slot].length)return{t:''};const[a,b]=h.split('-'),G=SP.H.get(a)||[],A=SP.al[slot],g=SP.full?G.filter(x=>x.r.some(r=>+b>=r[0]&&+b<=r[1])):G;
+ if(!g.length)return{t:SP.full?'no':''};const o=g.find(x=>A.includes(x.s));return o?{t:'ok',n:SP.full||g.length===1?nm(o.s):''}:{t:'bad',s:g[0].s,n:nm(g[0].s),w:A.map(nm).join('、')}}
 const maxL=s=>Math.max(20,+(PER[s]&&PER[s][1])||0),cnt=(s,l,f)=>S.items.filter(x=>x.s===s&&(!l||x.l===l)&&(!f||x.f===f)).length,say=(c,t)=>{msg=[c,t]};
 function setSlot(c){S.slot=c;S.layer=1;say('ok',`已選 ${c} ${FN[S.face]}，現在記第 1 層`)}
 function add(h){if(!S.slot)return say('red','先掃儲位 QR'),0;
- let t=(h==='#'?'無牌 1 把':h)+' 已記',c=h==='#'?'yel':'ok';
+ const K=chk(h,S.slot);let t=(h==='#'?'無牌 1 把':h)+' 已記'+(K.t==='ok'&&K.n?'\n'+K.n:K.t==='no'?'\n帳上沒有這把，照實記':K.t==='bad'?`\n規格不一樣（${K.n}），照實記`:''),c=h==='#'||K.t==='no'||K.t==='bad'?'yel':'ok';
  if(h!=='#'){const o=S.items.find(x=>x.h===h);if(o&&o.s===S.slot&&o.l===S.layer)return say('yel',h+` 在${FN[o.f]}第 ${o.l} 層掃過了，不多算`),0;
   if(o&&o.s===S.slot&&o.sent)return say('yel',h+` 在${FN[o.f]}第 ${o.l} 層送過了，不多算`),0;
   if(o){S.items=S.items.filter(x=>x!==o);t=h+` 原本在 ${o.s} ${FN[o.f]}第 ${o.l} 層，改到這裡`;c='yel'}}
@@ -103,7 +116,7 @@ function add(h){if(!S.slot)return say('red','先掃儲位 QR'),0;
 const slotOf=t=>{const m=SLOT.exec(t);let c=(m?m[1]||m[2]:t).trim().toUpperCase().replace(/P$/,'+');return CODE.test(c)&&(!Object.keys(PER).length||PER[c])?c:''};
 const heatOf=t=>{const m=HEAT.exec(t.toUpperCase().replace(/[^A-Z0-9-]/g,''));return m?m[1]+'-'+m[2]:''};
 function take(t){const c=slotOf(t);if(c){if(c!==S.slot)setSlot(c);return'S'}const h=heatOf(t);if(h)return add(h)?'H':'D';return''}
-const payload=a=>JSON.stringify({v:3,s:1,i:a}),todo=()=>S.items.filter(x=>!x.sent);
+const payload=a=>JSON.stringify(F1&&SP?{v:3,s:1,sp:1,i:a}:{v:3,s:1,i:a}),todo=()=>S.items.filter(x=>!x.sent);
 const F1=/[?&]f=1(&|$)/.test(location.search),row=x=>F1&&x.f===2?[x.s,x.l,x.h,2]:[x.s,x.l,x.h];   // 新版小飛機才帶第幾面
 function batch(){const a=[],use=[];let last='';for(const x of todo().sort((p,q)=>p.s<q.s?-1:p.s>q.s?1:0)){const add=x.s!==last?[[x.s,0,''],row(x)]:[row(x)];if(payload([...a,...add]).length>3700)break;a.push(...add);use.push(x);last=x.s}return{a,use}}
 let lastPk='',MV='';
@@ -138,8 +151,13 @@ async function openCam(){$('cam').style.display='flex';draw();
  catch(e){closeCam();say('red','開不了鏡頭。允許相機權限，或用下面「拍照讀標籤」');draw()}}
 // 掃到新的儲位：先問對不對，按確認才開始記。掃錯就重掃，這段時間不記任何一把
 let AS='';function ask(c){AS=c;$('an').textContent=c;const n=cnt(c,0,S.face);$('ai').textContent=`${FN[S.face]}`+(n?`，已經掃過 ${n} 把`:'，從第 1 層開始');$('ay').textContent=`對，開始掃 ${c}`;$('ask').style.display='flex'}
+// 規格不一樣：當場擋下來。重新掃還是同一格，就照實記
+let RS=null;function guard(h){const k=chk(h,S.slot);if(k.t!=='bad'||NX[S.slot+'|'+k.s]||S.items.some(x=>x.h===h&&x.s===S.slot))return false;BD={h,k};AS='!';$('bs').textContent=S.slot+' 這格放';$('bw').textContent=k.w;$('bh').textContent=h.replace('-','')+' 是';$('bn').textContent=k.n;$('bad').style.display='flex';return true}
+const badEnd=()=>{AS='';BD=null;$('bad').style.display='none'};
+$('bd1').onclick=()=>{if(!BD)return;RS={c:S.slot,l:S.layer,s:BD.k.s};delete seen[BD.h];badEnd();S.slot='';say('yel','請重新掃儲位 QR');draw()};
+$('bd2').onclick=()=>{if(!BD)return;const h=BD.h;seen[h]={t:Date.now(),ok:1};badEnd();say('yel',h+' 沒有記');draw()};
 const askEnd=()=>{AS='';$('ask').style.display='none'};
-$('ay').onclick=()=>{const c=AS;if(!c)return;askEnd();setSlot(c);draw()};
+$('ay').onclick=()=>{const c=AS;if(!c)return;askEnd();setSlot(c);if(RS){if(RS.c===c){S.layer=RS.l;NX[c+'|'+RS.s]=1;say('ok',`${c} 沒錯，再掃一次剛才那把，會照實記`)}RS=null}draw()};
 $('ax').onclick=()=>{const c=AS;askEnd();S.slot='';seen[c]={t:Date.now(),ok:1};say('yel','請重新掃儲位 QR');draw()};
 // 讀到的處理：內建讀碼、多條線都走這裡
 function gotCodes(R){if(AS)return;const now=Date.now();let ch=0;
@@ -147,7 +165,7 @@ function gotCodes(R){if(AS)return;const now=Date.now();let ch=0;
   if(!k){if(!o||now-o.t>4000){seen[x.text]={t:now};if(q){say('red','不是捆號：'+x.text.slice(0,30));ch=1}}continue}
   if(o&&o.ok&&now-o.t<3000){o.t=now;continue}
   if(!q&&!(o&&!o.ok&&now-o.t<1500&&o.t<now)){seen[k]={t:now};continue}  // 一維條碼要連續讀到兩次才算，避免讀錯
-  seen[k]={t:now,ok:1};const c=slotOf(x.text);if(c&&c!==S.slot){ask(c);return}take(x.text);ch=1}
+  seen[k]={t:now,ok:1};const c=slotOf(x.text);if(c&&c!==S.slot){ask(c);return}if(!c&&S.slot&&guard(k))return;take(x.text);ch=1}
  if(ch)draw()}
 const vis=()=>{const v=$('v'),B=v.getBoundingClientRect(),K=Math.max(B.width/v.videoWidth,B.height/v.videoHeight),w=B.width/K,h=B.height/K;return{v,w,h,X:(v.videoWidth-w)/2,Y:(v.videoHeight-h)/2}};  // 只讀畫面上看得到的範圍
 const busy=()=>AS||pad||helpOpen||!$('v').videoWidth;
@@ -182,7 +200,7 @@ async function loop(id){let n=0;while(id===run&&stream){if(!busy()){const{v,w,h,
     const R=await read(D,p.r);if(id!==run)break;gotCodes(R.map(x=>({text:x.text,qr:x.format==='QRCode'})))}catch(e){}}
   await new Promise(r=>setTimeout(r,30))}}
 let ZM=[],zi=0;$('cz').onclick=()=>{zi=(zi+1)%ZM.length;setC({zoom:ZM[zi]}).then(()=>$('cz').textContent=`放大 ${zi+1} 倍`).catch(()=>{})};
-function closeCam(){run++;pad=0;askEnd();drawPad();if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;seen={};$('cam').style.display='none';draw();scrollTo(0,0)}
+function closeCam(){run++;pad=0;askEnd();badEnd();drawPad();if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;seen={};$('cam').style.display='none';draw();scrollTo(0,0)}
 async function files(e){const F=[...e.target.files];let got=0,bad=0;for(const[i,f]of F.entries()){say('','讀第 '+(i+1)+' 張，共 '+F.length+' 張');draw();
   try{await ready;const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const k=Math.min(1,3000/Math.max(im.width,im.height));let R=[];
    const part=async(x,y,w,h,z)=>{cv.width=w*z|0;cv.height=h*z|0;cx.drawImage(im,x,y,w,h,0,0,cv.width,cv.height);R.push(...await read(cx.getImageData(0,0,cv.width,cv.height),1))};
@@ -213,7 +231,7 @@ function drawPad(){$('pad').style.display=pad?'block':'none';if(!pad)return;
  $('pv').innerHTML=(dg?fmtH(dg):'<span style="color:#9aa5aa">U506629-804</span>')+`<small style="display:block;font-size:15px;letter-spacing:0">已打 ${dg.length} 碼，要 ${LEN} 碼</small>`;
  $('pk').innerHTML=[1,2,3,4,5,6,7,8,9,'U',0,'退一格'].map(k=>`<button data-k="${k}">${k}</button>`).join('');
  $('po').disabled=!full&&dg.length<LEN;$('ps').textContent=full?'改回數字鍵':'有別的英文字，用鍵盤打'}
-function padOk(){const v=(full?$('ch').value:dg).toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.length!==LEN||!heatOf(v)){$('pt').textContent=v.length!==LEN?`要打滿 ${LEN} 碼，現在 ${v.length} 碼`:'格式不對，例 U506629804';return}take(v);pad=0;dg='';$('ch').value='';$('ch').blur();draw();drawPad()}
+function padOk(){const v=(full?$('ch').value:dg).toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.length!==LEN||!heatOf(v)){$('pt').textContent=v.length!==LEN?`要打滿 ${LEN} 碼，現在 ${v.length} 碼`:'格式不對，例 U506629804';return}pad=0;dg='';$('ch').value='';$('ch').blur();if(!(S.slot&&guard(heatOf(v))))take(v);draw();drawPad()}
 $('cf').onsubmit=e=>{e.preventDefault();padOk()};
 $('qf').onsubmit=e=>{e.preventDefault();const v=$('q').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
  const ok=HEAT.test(v),M=!ok?[]:[...S.old,...S.items].filter(x=>x.h!=='#'&&x.h.replace('-','')===v),B={};M.forEach(x=>B[x.h]=x);
