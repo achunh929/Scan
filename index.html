@@ -220,7 +220,7 @@ async function useStream(z){$('v').srcObject=stream;await $('v').play();tr=strea
  if(c.focusMode&&c.focusMode.includes('continuous'))await setC({focusMode:'continuous'}).catch(()=>{});
  ZM=c.zoom?[1,2,3].map(k=>k*Math.max(1,c.zoom.min||1)).filter(k=>k<=c.zoom.max):[];zi=0;$('cz').hidden=true;$('cz').textContent='放大 1 倍';if(z&&ZM[z])await setC({zoom:ZM[z]}).then(()=>{zi=z;$('cz').textContent=`放大 ${z+1} 倍`}).catch(()=>{});
  $('ct').hidden=true;$('ct').dataset.on=c.torch?0:'';
- const s=tr.getSettings?tr.getSettings():{};$('cd').textContent=`v35 L${LN.length?li+1:'-'}/${LN.length||1} ${s.width||'?'}x${s.height||'?'} AF:${c.focusMode?c.focusMode.includes('continuous')?'on':'off':'?'} 燈:${c.torch?1:0}`;swAt=Date.now()}
+ const s=tr.getSettings?tr.getSettings():{};$('cd').textContent=`v36 L${LN.length?li+1:'-'}/${LN.length||1} ${s.width||'?'}x${s.height||'?'} AF:${c.focusMode?c.focusMode.includes('continuous')?'on':'off':'?'} 燈:${c.torch?1:0}`;swAt=Date.now()}
 async function openLens(i,z){li=(i+LN.length)%LN.length;stopS();stream=await gum2({deviceId:{exact:LN[li].deviceId}});await useStream(z)}
 async function openCam(){if(TGM){$('cam').style.display='flex';draw();bk();return openTg()}if(opening)return;opening=1;$('cam').style.display='flex';okAt=0;draw();bk();
  try{await ready;await askChk();const w=ASK&&((CF&&CF.id)||NXL.get());try{stream=await gum(w?{deviceId:{exact:w}}:{facingMode:'environment'})}catch(e){if(!w||e.name==='NotAllowedError')throw e;NXL.set('');stream=await gum({facingMode:'environment'})}await askChk();const cur=stream.getVideoTracks()[0],id=cur.getSettings?cur.getSettings().deviceId:'';await lenses(id);
@@ -279,11 +279,12 @@ function gotCodes(R){if(OV)return;const now=Date.now();let ch=0;
   seen[k]={t:now,ok:1};if(c&&S.slot){if(c!==S.slot){say('red',`這是 ${c} 的牌子，你在掃 ${S.slot}`);ch=1}continue}if(c){ask(c);return}readOk();if(S.slot&&guard(k))return;if(take(x.text)==='H')okf();ch=1}
  if(ch)draw()}
 // 小飛機帶進來的：今天哪一格哪一面掃過了（dn=1A3,2A1：1 第一面、2 第二面、3 兩面；dd＝哪一天的）
-const DD={};{const h=location.hash,d=(/[#&]dd=(\d{8})/.exec(h)||[])[1],m=/[#&]dn=([0-9A-Z+,]+)/.exec(h);if(m&&d===day().replace(/-/g,''))for(const x of m[1].split(','))DD[x.slice(0,-1)]=+x.slice(-1)}
-const HX=(/[#&]dd=(\d{8})/.exec(location.hash)||[])[1]===day().replace(/-/g,''),TM=+(/[#&]tm=(\d+)/.exec(location.hash)||[])[1]||0,newer=t=>!!t&&(!HX||!TM||t/1000>TM+60);
-if(HX){const rd=(/[#&]rd=(\d+)/.exec(location.hash)||[])[1]||'',q=/[#&]tq=([0-9A-Z+:,]+)/.exec(location.hash);if((S.rd||'')!==rd){S.fd={};S.tp={};S.bt={};S.bq=[];S.mq=[];S.items=S.items.filter(x=>!x.sent);S.bp=null}S.rd=rd;if(q)for(const x of q[1].split(',')){const[c,n]=x.split(':');if(!(S.tp[c]&&S.tp[c].n))S.tp[c]={v:+n,f:0}}}
-const NT={};{const h=location.hash,d=(/[#&]dd=(\d{8})/.exec(h)||[])[1],m=/[#&]nt=([0-9A-Z+:,]+)/.exec(h);if(m&&d===day().replace(/-/g,''))for(const x of m[1].split(',')){const[c,n]=x.split(':');NT[c]=+n}}
-const QD={};{const h=location.hash,d=(/[#&]dd=(\d{8})/.exec(h)||[])[1],m=/[#&]bd=([0-9A-Z+:,]+)/.exec(h);if(m&&d===day().replace(/-/g,''))for(const x of m[1].split(',')){const[c,n]=x.split(':');QD[c]=+n}}   // 補掃好的：1 第一面、2 第二面、3 兩面
+const LH=(()=>{const h=location.hash,t=+(/[#&]tm=(\d+)/.exec(h)||[])[1]||0;return t&&t<1798679727?h.replace(/&(dn|nt|bd|tq)=[^&]*/g,''):h})();   // 12/31 09:15 重新開始：這之前的按鈕帶的黑色不算
+const DD={};{const h=LH,d=(/[#&]dd=(\d{8})/.exec(h)||[])[1],m=/[#&]dn=([0-9A-Z+,]+)/.exec(h);if(m&&d===day().replace(/-/g,''))for(const x of m[1].split(','))DD[x.slice(0,-1)]=+x.slice(-1)}
+const HX=(/[#&]dd=(\d{8})/.exec(LH)||[])[1]===day().replace(/-/g,''),TM=+(/[#&]tm=(\d+)/.exec(LH)||[])[1]||0,newer=t=>!!t&&(!HX||!TM||t/1000>TM+60);
+if(HX){const rd=(/[#&]rd=(\d+)/.exec(LH)||[])[1]||'',q=/[#&]tq=([0-9A-Z+:,]+)/.exec(LH);if((S.rd||'')!==rd){S.fd={};S.tp={};S.bt={};S.bq=[];S.mq=[];S.items=S.items.filter(x=>!x.sent);S.bp=null}S.rd=rd;if(q)for(const x of q[1].split(',')){const[c,n]=x.split(':');if(!(S.tp[c]&&S.tp[c].n))S.tp[c]={v:+n,f:0}}}
+const NT={};{const h=LH,d=(/[#&]dd=(\d{8})/.exec(h)||[])[1],m=/[#&]nt=([0-9A-Z+:,]+)/.exec(h);if(m&&d===day().replace(/-/g,''))for(const x of m[1].split(',')){const[c,n]=x.split(':');NT[c]=+n}}
+const QD={};{const h=LH,d=(/[#&]dd=(\d{8})/.exec(h)||[])[1],m=/[#&]bd=([0-9A-Z+:,]+)/.exec(h);if(m&&d===day().replace(/-/g,''))for(const x of m[1].split(',')){const[c,n]=x.split(':');QD[c]=+n}}   // 補掃好的：1 第一面、2 第二面、3 兩面
 const bok=(c,f)=>!!((QD[c]||0)&f)||(S.bq||[]).includes(c+f)||(S.mq||[]).includes(c+f)||newer((S.bt||{})[c+f]);
 let FC='A',BV=0,XB=[];try{FC=localStorage.getItem('scan_fc')||'A'}catch(e){}
 const fac=c=>/A$/.test(c)?'A':'I',FT={A:'一廠',I:'三廠'};
